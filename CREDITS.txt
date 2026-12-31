@@ -1,0 +1,4 @@
+VADAKON — prototype de jeu de combat 3D.
+Moteur 3D : Three.js (licence MIT), https://threejs.org/
+Les combattants sont des modèles procéduraux créés dans le code, pas des modèles téléchargés.
+Pistes de modèles additionnels : https://mint.gg/free-3d-models/collection/anime-and-chibi-characters/stylized — vérifier la licence individuelle avant usage.
