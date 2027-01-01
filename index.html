@@ -26,9 +26,16 @@ function fighter(colors,modelUrl){
  part(new THREE.SphereGeometry(.33,12,10),0xf0c39b,0,2.43,0);
  for(let i=0;i<7;i++){const h=part(new THREE.ConeGeometry(.19,.7,5),colors[2],(i-3)*.14,2.85+Math.random()*.2,-.02);h.rotation.z=(i-3)*-.22}
  part(new THREE.BoxGeometry(.83,.14,.5),colors[1],0,1.15,0);
+ const arms=[],legs=[];
+ for(const side of [-1,1]){
+  const armPivot=new THREE.Group();armPivot.position.set(side*.55,2.05,0);root.add(armPivot);
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.56,3,7),material(colors[0]));arm.position.y=-.35;arm.castShadow=true;armPivot.add(arm);arms.push(armPivot);
+  const legPivot=new THREE.Group();legPivot.position.set(side*.25,1,0);root.add(legPivot);
+  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.21,.62,3,7),material(colors[1]));leg.position.y=-.42;leg.castShadow=true;legPivot.add(leg);legs.push(legPivot);
+ }
  const aura=new THREE.Mesh(new THREE.TorusGeometry(.72,.045,7,32),new THREE.MeshBasicMaterial({color:colors[0],transparent:true,opacity:.7}));
  aura.rotation.x=Math.PI/2;scene.add(aura);aura.visible=false;
- const rig={root,arms:[],legs:[],aura,altitude:0,vy:0,flight:false,loaded:false};
+ const rig={root,arms,legs,aura,altitude:0,vy:0,flight:false,loaded:false};
  new GLTFLoader().load(modelUrl,gltf=>{
   const model=gltf.scene;model.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
