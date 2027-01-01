@@ -36,12 +36,12 @@ function fighter(colors){
  const part=(geo,m,parent=root,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
  const sphere=(m,parent,x,y,z,sx,sy,sz)=>{const o=part(new THREE.SphereGeometry(1,32,24),m,parent,x,y,z);o.scale.set(sx,sy,sz);return o};
  // Anatomical silhouette with smoother forms and layered martial-arts outfit
- const torso=part(new THREE.CapsuleGeometry(.39,.58,10,24),cloth,root,0,1.57,0);torso.scale.set(1.28,1,0.84);
+ const torso=part(new THREE.CapsuleGeometry(.34,.66,12,28),cloth,root,0,1.57,0);torso.scale.set(1.18,1.08,.78);
  // Volumes anatomiques subtils : poitrine, taille, cou et mâchoire.
- for(const side of [-1,1]){const pec=sphere(cloth,root,side*.205,1.77,.245,.225,.19,.115);pec.rotation.z=side*-.08;}
+ for(const side of [-1,1]){const pec=sphere(cloth,root,side*.19,1.78,.225,.19,.16,.095);pec.rotation.z=side*-.08;}
  const neck=part(new THREE.CylinderGeometry(.115,.145,.22,16),skin,root,0,2.12,0);
- sphere(skin,root,0,2.39,0,.305,.34,.285);
- sphere(skin,root,0,2.245,.105,.245,.19,.235);
+ sphere(skin,root,0,2.39,0,.255,.295,.245);
+ sphere(skin,root,0,2.245,.095,.205,.16,.205);
  part(new THREE.CylinderGeometry(.13,.15,.18,16),skin,root,0,2.05,0);
  part(new THREE.BoxGeometry(.88,.13,.55),gold,root,0,1.13,0);
  part(new THREE.BoxGeometry(.9,.12,.58),dark,root,0,1.02,0);
@@ -51,28 +51,28 @@ function fighter(colors){
  sphere(gold,root,-.23,1.75,.35,.045,.045,.018);
  // Face: eyes, brows, nose, mouth
  for(const side of [-1,1]){
-  sphere(skin,root,side*.305,2.37,0,.075,.115,.085);
+  sphere(skin,root,side*.255,2.37,0,.058,.09,.065);
   sphere(dark,root,side*.305,2.37,.065,.027,.052,.018);
  }
  for(const s of [-1,1]){
-  sphere(white,root,s*.115,2.42,.258,.078,.05,.027);
-  sphere(eye,root,s*.115,2.42,.283,.031,.037,.017);
-  sphere(white,root,s*.105,2.435,.298,.009,.012,.006);
-  const brow=part(new THREE.BoxGeometry(.14,.028,.04),hair,root,s*.115,2.515,.26);brow.rotation.z=s*-.12;
+  sphere(white,root,s*.095,2.42,.218,.063,.037,.022);
+  sphere(eye,root,s*.095,2.42,.238,.025,.03,.014);
+  sphere(white,root,s*.088,2.432,.25,.008,.01,.005);
+  const brow=part(new THREE.BoxGeometry(.12,.023,.03),hair,root,s*.095,2.49,.235);brow.rotation.z=s*-.12;
  }
- sphere(skin,root,0,2.345,.292,.052,.072,.052);
- sphere(skin,root,0,2.285,.286,.105,.045,.035);
- const mouth=part(new THREE.BoxGeometry(.095,.012,.018),dark,root,0,2.255,.309);
+ sphere(skin,root,0,2.345,.245,.04,.06,.045);
+ sphere(skin,root,0,2.285,.235,.085,.035,.03);
+ const mouth=part(new THREE.BoxGeometry(.075,.01,.014),dark,root,0,2.255,.265);
  // Layered hair clumps with softer, tapered silhouette
- sphere(hair,root,0,2.67,-.015,.36,.23,.31);
- for(let n=0;n<6;n++){const angle=(n/6)*Math.PI*2;const lock=part(new THREE.ConeGeometry(.105,.22+(n%2)*.045,12),hair,root,Math.cos(angle)*.22,2.79+(n%2)*.025,Math.sin(angle)*.17);lock.rotation.z=-Math.cos(angle)*.62;lock.rotation.x=Math.sin(angle)*.62;}
+ sphere(hair,root,0,2.64,-.015,.29,.17,.26);
+ for(let n=0;n<5;n++){const angle=(n/5)*Math.PI*2;const lock=part(new THREE.ConeGeometry(.075,.14+(n%2)*.025,14),hair,root,Math.cos(angle)*.19,2.73+(n%2)*.018,Math.sin(angle)*.14);lock.rotation.z=-Math.cos(angle)*.48;lock.rotation.x=Math.sin(angle)*.48;}
  const arms=[],legs=[];
  for(const side of [-1,1]){
-  const shoulder=new THREE.Group();shoulder.position.set(side*.53,1.98,0);root.add(shoulder);
+  const shoulder=new THREE.Group();shoulder.position.set(side*.47,1.98,0);root.add(shoulder);
   sphere(cloth,shoulder,0,-.02,0,.22,.23,.22);
-  part(new THREE.CapsuleGeometry(.145,.42,8,12),cloth,shoulder,side*.02,-.32,0);
+  part(new THREE.CapsuleGeometry(.12,.46,10,16),cloth,shoulder,side*.02,-.32,0);
   const elbow=new THREE.Group();elbow.position.set(0,-.58,0);shoulder.add(elbow);
-  part(new THREE.CapsuleGeometry(.13,.36,8,12),skin,elbow,0,-.23,.015);
+  part(new THREE.CapsuleGeometry(.105,.42,10,16),skin,elbow,0,-.24,.015);
   part(new THREE.SphereGeometry(.145,12,10),gold,elbow,0,-.48,.04);
   const wrist=part(new THREE.CylinderGeometry(.105,.12,.13,14),skin,elbow,0,-.49,.035);
   const fist=part(new THREE.SphereGeometry(.125,18,14),skin,elbow,0,-.59,.045);fist.scale.set(.92,.82,1.02);
@@ -80,10 +80,10 @@ function fighter(colors){
   for(let finger=0;finger<4;finger++){const fx=(finger-1.5)*.062;const knuckle=part(new THREE.CapsuleGeometry(.023,.065,4,8),skin,elbow,fx,-.68,.105);knuckle.rotation.z=(finger-1.5)*-.09;}
   const thumb=part(new THREE.CapsuleGeometry(.028,.078,4,8),skin,elbow,.112,-.61,.055);thumb.rotation.z=-.78;
   shoulder.userData.elbow=elbow;arms.push(shoulder);
-  const hip=new THREE.Group();hip.position.set(side*.25,1.04,0);root.add(hip);
-  const thigh=part(new THREE.CapsuleGeometry(.205,.48,8,14),pants,hip,0,-.29,0);thigh.scale.set(1,1,.94);
+  const hip=new THREE.Group();hip.position.set(side*.235,1.04,0);root.add(hip);
+  const thigh=part(new THREE.CapsuleGeometry(.16,.56,10,18),pants,hip,0,-.32,0);thigh.scale.set(1,1.12,.9);
   sphere(pants,hip,0,-.59,.015,.18,.19,.18);
-  const shin=part(new THREE.CapsuleGeometry(.145,.39,8,12),pants,hip,0,-.73,0);shin.scale.set(1,1,.92);
+  const shin=part(new THREE.CapsuleGeometry(.12,.47,10,16),pants,hip,0,-.79,0);shin.scale.set(1,1.12,.9);
   part(new THREE.BoxGeometry(.32,.12,.42),dark,hip,0,-.98,.045);
   const boot=sphere(dark,hip,0,-1.015,.15,.19,.12,.29);
   const sole=part(new THREE.BoxGeometry(.36,.045,.52),gold,hip,0,-1.105,.12);
@@ -98,10 +98,10 @@ const keys={};addEventListener('keydown',e=>{const k=e.key===' '?' ':e.key.toLow
 let started=false,paused=false,mode='two',time=99,last=performance.now(),clock=0,projectiles=[],sparks=[];const cam={pos:new THREE.Vector3(0,8,18),target:new THREE.Vector3(0,1.5,0),posVelocity:new THREE.Vector3(),targetVelocity:new THREE.Vector3(),angle:0,angleVelocity:0,shake:0,shakeTime:0,fov:44,fovVelocity:0,lastMidX:0,lastMidZ:0,velocityX:0,velocityZ:0};
 function springVector(position,velocity,target,omega,dt){const ax=(target.x-position.x)*omega*omega-2*omega*velocity.x;const ay=(target.y-position.y)*omega*omega-2*omega*velocity.y;const az=(target.z-position.z)*omega*omega-2*omega*velocity.z;velocity.x+=ax*dt;velocity.y+=ay*dt;velocity.z+=az*dt;position.x+=velocity.x*dt;position.y+=velocity.y*dt;position.z+=velocity.z*dt;}
 function springScalar(value,state,target,omega,dt){const acceleration=(target-value)*omega*omega-2*omega*state.velocity;state.velocity+=acceleration*dt;return value+state.velocity*dt;}
-function particles(pos,col){cam.shake=Math.max(cam.shake,.22);for(let i=0;i<10;i++){let o=new THREE.Mesh(new THREE.SphereGeometry(.07,5,5),new THREE.MeshBasicMaterial({color:col}));o.position.copy(pos);scene.add(o);sparks.push({o,v:new THREE.Vector3((Math.random()-.5)*.25,Math.random()*.22,(Math.random()-.5)*.2),life:.5})}}
+function particles(pos,col){cam.shake=Math.max(cam.shake,.42);for(let i=0;i<10;i++){let o=new THREE.Mesh(new THREE.SphereGeometry(.07,5,5),new THREE.MeshBasicMaterial({color:col}));o.position.copy(pos);scene.add(o);sparks.push({o,v:new THREE.Vector3((Math.random()-.5)*.25,Math.random()*.22,(Math.random()-.5)*.2),life:.5})}}
 function startPunch(f){f.punchTime=1;f.punchArm=(f.nextPunchArm||0);f.nextPunchArm=1-f.punchArm;}
-function hit(a,b){if(a.cool>0)return;startPunch(a);const dx=b.x-a.x,dz=b.z-a.z,dy=(b.altitude||0)-(a.altitude||0);const forward=dx*(a.face||1);const reach=2.45;if(forward<-.15||forward>reach||Math.abs(dz)>1.35||Math.abs(dy)>1.9||b.dash)return;a.cool=.24;const blocked=b.guard&&((b.face||-1)*-1===Math.sign(dx));b.hp=Math.max(0,b.hp-(blocked?2.5:9));const push=blocked?1.1:3.8;b.hitReact=blocked?.45:1;b.hitSide=Math.sign(dx)||1;b.hitArm=b.hitSide>0?0:1;b.kx=(b.kx||0)+(a.face||1)*push;b.kz=(b.kz||0)+Math.sign(dz||0.01)*Math.min(1.1,Math.abs(dz)*.45);if(!blocked&&b.altitude<.4)b.vy=Math.max(b.vy,.65);particles(new THREE.Vector3((a.x+b.x)*.5,1.48+(a.altitude+b.altitude)*.5,(a.z+b.z)*.5),blocked?0x7ddcff:0xffe1a0)}
-function blast(f,i){if(f.en<20||f.cool>0)return;f.en-=20;f.cool=.48;let o=new THREE.Mesh(new THREE.SphereGeometry(.32,14,12),new THREE.MeshBasicMaterial({color:i?0xff8a3d:0x42eaff}));o.position.set(f.x+f.face*.7,1.8+(f.altitude||0),f.z);scene.add(o);projectiles.push({o,owner:i,life:2,v:f.face*.46,col:i?0xff8a3d:0x42eaff})}
+function hit(a,b){if(a.cool>0)return;startPunch(a);const dx=b.x-a.x,dz=b.z-a.z,dy=(b.altitude||0)-(a.altitude||0);const forwardX=Math.sin(a.m.root.rotation.y),forwardZ=Math.cos(a.m.root.rotation.y);const forward=dx*forwardX+dz*forwardZ;const reach=2.45;if(forward<-.15||forward>reach||Math.abs(dx*forwardZ-dz*forwardX)>1.35||Math.abs(dy)>1.9||b.dash)return;a.cool=.24;const blocked=b.guard&&((b.face||-1)*-1===Math.sign(dx));b.hp=Math.max(0,b.hp-(blocked?2.5:9));cam.shake=Math.max(cam.shake,blocked?.2:.62);const push=blocked?1.1:3.8;b.hitReact=blocked?.45:1;b.hitSide=Math.sign(dx)||1;b.hitArm=b.hitSide>0?0:1;b.kx=(b.kx||0)+forwardX*push;b.kz=(b.kz||0)+forwardZ*push;if(!blocked&&b.altitude<.4)b.vy=Math.max(b.vy,.65);particles(new THREE.Vector3((a.x+b.x)*.5,1.48+(a.altitude+b.altitude)*.5,(a.z+b.z)*.5),blocked?0x7ddcff:0xffe1a0)}
+function blast(f,i){if(f.en<20||f.cool>0)return;f.en-=20;f.cool=.48;let o=new THREE.Mesh(new THREE.SphereGeometry(.32,14,12),new THREE.MeshBasicMaterial({color:i?0xff8a3d:0x42eaff}));const dirX=Math.sin(f.m.root.rotation.y),dirZ=Math.cos(f.m.root.rotation.y);o.position.set(f.x+dirX*.7,1.8+(f.altitude||0),f.z+dirZ*.7);scene.add(o);projectiles.push({o,owner:i,life:2,vx:dirX*.46,vz:dirZ*.46,col:i?0xff8a3d:0x42eaff})}
 function move(f,i,dt){
  const p=i===0,L=p?'q':'arrowleft',R=p?'d':'arrowright',U=p?'z':'arrowup',D=p?'s':'arrowdown';
  const A=p?'f':'1',B=p?'g':'2',E=p?'h':'3',G=p?'v':'0',UP=p?' ':'8',DOWN=p?'c':'5';
@@ -115,19 +115,22 @@ function move(f,i,dt){
   if(fs[0].altitude>2.2&&f.altitude<1.5)f.vy=2.3;else if(f.altitude>0)f.vy=-.8;
   f.guard=Math.abs(d)<1.5;return;
  }
- let moveX=0,moveZ=0;
- if(keys[L])moveX-=1;if(keys[R])moveX+=1;
- if(keys[U])moveZ-=1;if(keys[D])moveZ+=1;
- if(moveX||moveZ){
-  const length=Math.hypot(moveX,moveZ);moveX/=length;moveZ/=length;
+ let inputX=0,inputZ=0;
+ if(keys[L])inputX-=1;if(keys[R])inputX+=1;
+ if(keys[U])inputZ-=1;if(keys[D])inputZ+=1;
+ if(inputX||inputZ){
+  const length=Math.hypot(inputX,inputZ);inputX/=length;inputZ/=length;
+  const forwardX=cam.target.x-cam.pos.x,forwardZ=cam.target.z-cam.pos.z;
+  const fl=Math.hypot(forwardX,forwardZ)||1;const fx=forwardX/fl,fz=forwardZ/fl;
+  const rx=fz,rz=-fx;
+  const moveX=rx*inputX-fx*inputZ,moveZ=rz*inputX-fz*inputZ;
   f.x+=moveX*dt*(f.altitude>0?7.4:6.3);
   f.z+=moveZ*dt*(f.altitude>0?6.4:5.6);
-  f.targetYaw=Math.atan2(moveX,moveZ);
-  if(moveX)f.face=Math.sign(moveX);
+  f.targetYaw=Math.atan2(moveX,moveZ);f.face=Math.sign(moveX)||f.face;
  }
  if(keys[UP]){f.vy=3.5;f.flight=true}else if(keys[DOWN]){f.vy=-3.5;f.flight=true}else if(f.altitude>0){f.vy=0;f.flight=true}
  if(keys[A]){keys[A]=false;hit(f,fs[1-i])}if(keys[B]){keys[B]=false;blast(f,i)}
- if(keys[E]){keys[E]=false;if(f.en>=8){f.en-=8;f.dash=.15;cam.shake=Math.max(cam.shake,.13);f.x+=f.face*2.55;particles(new THREE.Vector3(f.x,1+f.altitude,f.z),0x73eaff)}}
+ if(keys[E]){keys[E]=false;if(f.en>=8){f.en-=8;f.dash=.15;cam.shake=Math.max(cam.shake,.13);const dashX=Math.sin(f.m.root.rotation.y),dashZ=Math.cos(f.m.root.rotation.y);f.x+=dashX*2.55;f.z+=dashZ*2.55;particles(new THREE.Vector3(f.x,1+f.altitude,f.z),0x73eaff)}}
  f.guard=!!keys[G];
 }
 function start(m){mode=m;cam.pos.set(0,8,18);cam.target.set(0,1.5,0);cam.posVelocity.set(0,0,0);cam.targetVelocity.set(0,0,0);cam.angle=0;cam.angleVelocity=0;cam.shake=0;cam.shakeTime=0;cam.fov=44;cam.fovVelocity=0;cam.lastMidX=0;cam.lastMidZ=0;cam.velocityX=0;cam.velocityZ=0;camera.fov=44;camera.updateProjectionMatrix();fs.forEach((f,i)=>{f.hp=100;f.en=45;f.x=i?3:-3;f.z=0;f.cool=0;f.dash=0;f.punchTime=0;f.nextPunchArm=0;f.punchArm=0;f.hitReact=0;f.hitSide=1;f.hitArm=0;f.altitude=0;f.vy=0;f.kx=0;f.kz=0;f.flight=false;f.targetYaw=i? -Math.PI/2:Math.PI/2});time=99;started=true;paused=false;document.querySelector('#overlay').style.display='none';document.querySelector('#pause').style.display='none';document.querySelector('#hud').style.display='block'}
@@ -151,7 +154,7 @@ function update(dt){clock+=dt;fs.forEach((f,i)=>{
 });
 // Collision physique entre les deux combattants : volumes elliptiques, séparation progressive et rebond doux.
 {const a=fs[0],b=fs[1],dx=b.x-a.x,dz=b.z-a.z,dy=(b.altitude||0)-(a.altitude||0);if(Math.abs(dy)<1.95){const nx=dx/1.38,nz=dz/1.02,dist=Math.hypot(nx,nz);if(dist<1){let ux,uz;if(dist<.001){ux=1;uz=0}else{ux=nx/dist;uz=nz/dist}const overlap=(1-dist)*.56;a.x-=ux*overlap*1.38;a.z-=uz*overlap*1.02;b.x+=ux*overlap*1.38;b.z+=uz*overlap*1.02;const closing=(a.kx-b.kx)*ux+(a.kz-b.kz)*uz;if(closing>0){a.kx-=ux*closing*.28;b.kx+=ux*closing*.28;a.kz-=uz*closing*.28;b.kz+=uz*closing*.28}}}}
-projectiles.forEach((p,i)=>{p.o.position.x+=p.v;p.life-=dt;let t=fs[1-p.owner];if(Math.hypot(p.o.position.x-t.x,p.o.position.y-(1.8+(t.altitude||0)),p.o.position.z-t.z)<.8&&!t.dash){t.hp=Math.max(0,t.hp-(t.guard?8:17));particles(p.o.position,p.col);p.life=0}if(p.life<=0){scene.remove(p.o);projectiles.splice(i,1)}});
+projectiles.forEach((p,i)=>{p.o.position.x+=p.vx;p.o.position.z+=p.vz;p.life-=dt;let t=fs[1-p.owner];if(Math.hypot(p.o.position.x-t.x,p.o.position.y-(1.8+(t.altitude||0)),p.o.position.z-t.z)<.8&&!t.dash){t.hp=Math.max(0,t.hp-(t.guard?8:17));particles(p.o.position,p.col);p.life=0}if(p.life<=0){scene.remove(p.o);projectiles.splice(i,1)}});
 sparks.forEach((p,i)=>{p.o.position.add(p.v);p.life-=dt;if(p.life<=0){scene.remove(p.o);sparks.splice(i,1)}});
 const midX=(fs[0].x+fs[1].x)*.5,midZ=(fs[0].z+fs[1].z)*.5;
 const spread=Math.hypot(fs[0].x-fs[1].x,fs[0].z-fs[1].z);
@@ -163,18 +166,18 @@ cam.velocityZ=THREE.MathUtils.damp(cam.velocityZ,THREE.MathUtils.clamp(rawVZ,-13
 cam.lastMidX=midX;cam.lastMidZ=midZ;
 const actionLevel=Math.max(...fs.map(f=>Math.max(f.dash?1:0,(f.hitReact||0)*.75,f.flight?.35:0)));
 const movementSpeed=Math.min(1,Math.hypot(cam.velocityX,cam.velocityZ)/7);
-const followOmega=4.2+movementSpeed*2.5+actionLevel*2.4;
-const desiredDistance=THREE.MathUtils.clamp(16.2+spread*.52+maxY*.42+movementSpeed*.65,16,28);
+const followOmega=movementSpeed<.035&&actionLevel<.03?2.15:4.8+movementSpeed*3.2+actionLevel*3.1;
+const desiredDistance=THREE.MathUtils.clamp(16.2+spread*.52+maxY*.42+movementSpeed*1.05,16,28);
 // L'axe reliant les combattants définit le nouvel angle de prise de vue : la caméra orbite autour d'eux quand ils changent de côté ou de profondeur.
 const pairAngle=Math.atan2(fs[1].x-fs[0].x,fs[1].z-fs[0].z);
-let desiredAngle=pairAngle+Math.PI*.5;
+let desiredAngle=pairAngle-Math.PI*.5;
 desiredAngle=cam.angle+Math.atan2(Math.sin(desiredAngle-cam.angle),Math.cos(desiredAngle-cam.angle));
-desiredAngle+=THREE.MathUtils.clamp(cam.velocityX*.006,-.1,.1);
-const angleState={velocity:cam.angleVelocity};cam.angle=springScalar(cam.angle,angleState,desiredAngle,2.5+movementSpeed*1.1,dt);cam.angleVelocity=angleState.velocity;
+desiredAngle+=THREE.MathUtils.clamp(cam.velocityX*.004,-.07,.07)+THREE.MathUtils.clamp(cam.velocityZ*.004,-.07,.07);
+const angleState={velocity:cam.angleVelocity};cam.angle=springScalar(cam.angle,angleState,desiredAngle,1.7+movementSpeed*1.2,dt);cam.angleVelocity=angleState.velocity;
 const sideOffset=Math.sin(cam.angle)*desiredDistance,backOffset=Math.cos(cam.angle)*desiredDistance;
-const focusX=midX+THREE.MathUtils.clamp(cam.velocityX*.12,-1.15,1.15)+(fs[0].x-fs[1].x)*.025;
+const focusX=midX+THREE.MathUtils.clamp(cam.velocityX*.17,-1.35,1.35);
 const focusY=2.05+avgY*.7+Math.max(0,maxY-avgY)*.12;
-const focusZ=midZ+THREE.MathUtils.clamp(cam.velocityZ*.09,-.8,.8);
+const focusZ=midZ+THREE.MathUtils.clamp(cam.velocityZ*.14,-1,1);
 const desiredPos=new THREE.Vector3(midX+sideOffset+cam.velocityX*.055,7.9+avgY*.46+spread*.07+movementSpeed*.16,midZ+backOffset+cam.velocityZ*.045);
 const desiredTarget=new THREE.Vector3(focusX,focusY,focusZ);
 springVector(cam.pos,cam.posVelocity,desiredPos,followOmega,dt);
@@ -183,11 +186,11 @@ springVector(cam.target,cam.targetVelocity,desiredTarget,followOmega+1.1,dt);
 cam.shake=Math.max(0,cam.shake-dt*(1.7+cam.shake*5));
 cam.shakeTime+=dt;
 const shakeEnvelope=cam.shake*cam.shake;
-const shakeX=Math.sin(cam.shakeTime*39)*shakeEnvelope;
-const shakeY=Math.cos(cam.shakeTime*47)*shakeEnvelope*.65;
+const shakeX=(Math.sin(cam.shakeTime*34)+Math.sin(cam.shakeTime*51)*.35)*shakeEnvelope*.16;
+const shakeY=(Math.cos(cam.shakeTime*43)+Math.sin(cam.shakeTime*27)*.3)*shakeEnvelope*.11;
 camera.position.set(cam.pos.x+shakeX,cam.pos.y+shakeY,cam.pos.z);
 camera.lookAt(cam.target.x,cam.target.y,cam.target.z);
-const wantedFov=THREE.MathUtils.clamp(44+spread*.5+maxY*.3+movementSpeed*1.6+actionLevel*.8,45,59);
+const wantedFov=THREE.MathUtils.clamp(44+spread*.42+maxY*.34+movementSpeed*2.1+actionLevel*2.2,44,57);
 const fovState={velocity:cam.fovVelocity};cam.fov=springScalar(cam.fov,fovState,wantedFov,3.4+movementSpeed,dt);cam.fovVelocity=fovState.velocity;
 if(Math.abs(cam.fov-camera.fov)>.04){camera.fov=cam.fov;camera.updateProjectionMatrix()}
 document.querySelector('#hp1').style.width=fs[0].hp+'%';document.querySelector('#hp2').style.width=fs[1].hp+'%';
