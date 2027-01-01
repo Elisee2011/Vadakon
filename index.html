@@ -128,15 +128,15 @@ sparks.forEach((p,i)=>{p.o.position.add(p.v);p.life-=dt;if(p.life<=0){scene.remo
 const midX=(fs[0].x+fs[1].x)*.5,midZ=(fs[0].z+fs[1].z)*.5;
 const spread=Math.hypot(fs[0].x-fs[1].x,fs[0].z-fs[1].z);
 const avgY=(fs[0].altitude+fs[1].altitude)*.5,maxY=Math.max(fs[0].altitude,fs[1].altitude);
-const desiredDistance=THREE.MathUtils.clamp(14.5+spread*.66+maxY*.38,16,24);
-const depthAngle=THREE.MathUtils.clamp((fs[0].z-fs[1].z)*.035,-.22,.22);
-const movementAngle=THREE.MathUtils.clamp((fs[0].x-fs[1].x)*.006,-.08,.08);
-const desiredAngle=depthAngle+movementAngle+Math.sin(clock*.22)*.035;
-cam.angle=THREE.MathUtils.damp(cam.angle,desiredAngle,2.1,dt);
+// Caméra partagée à la troisième personne, derrière les deux combattants.
+const desiredDistance=THREE.MathUtils.clamp(16.5+spread*.52+maxY*.38,17,25);
+const depthAngle=THREE.MathUtils.clamp((fs[0].z-fs[1].z)*.025,-.16,.16);
+const desiredAngle=depthAngle+Math.sin(clock*.18)*.018;
+cam.angle=THREE.MathUtils.damp(cam.angle,desiredAngle,2.0,dt);
 const sideOffset=Math.sin(cam.angle)*desiredDistance,backOffset=Math.cos(cam.angle)*desiredDistance;
-const focusX=midX+(fs[0].x-fs[1].x)*.035;
-const focusY=1.9+avgY*.72+Math.max(0,maxY-avgY)*.12;
-const desiredPos=new THREE.Vector3(midX+sideOffset*.55,7.8+avgY*.48+spread*.08,midZ+backOffset);
+const focusX=midX+(fs[0].x-fs[1].x)*.025;
+const focusY=2.05+avgY*.7+Math.max(0,maxY-avgY)*.12;
+const desiredPos=new THREE.Vector3(midX+sideOffset*.22,8.2+avgY*.46+spread*.07,midZ+backOffset);
 cam.pos.lerp(desiredPos,1-Math.exp(-2.8*dt));
 cam.target.lerp(new THREE.Vector3(focusX,focusY,midZ),1-Math.exp(-4.2*dt));
 cam.shake=Math.max(0,cam.shake-dt*.8);
