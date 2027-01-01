@@ -74,7 +74,7 @@ const fs=[{m:fighter([0x168bc4,0xf5df9a,0x202333]),x:-3,z:0,hp:100,en:45,face:1,
 const keys={};addEventListener('keydown',e=>{const k=e.key===' '?' ':e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;if(e.key==='Escape'&&started)pause()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let started=false,paused=false,mode='two',time=99,last=performance.now(),clock=0,projectiles=[],sparks=[];const cam={pos:new THREE.Vector3(0,8,18),target:new THREE.Vector3(0,1.5,0),angle:0,shake:0,fov:44};
 function particles(pos,col){cam.shake=Math.max(cam.shake,.22);for(let i=0;i<10;i++){let o=new THREE.Mesh(new THREE.SphereGeometry(.07,5,5),new THREE.MeshBasicMaterial({color:col}));o.position.copy(pos);scene.add(o);sparks.push({o,v:new THREE.Vector3((Math.random()-.5)*.25,Math.random()*.22,(Math.random()-.5)*.2),life:.5})}}
-function hit(a,b){if(a.cool>0)return;a.cool=.35;if(Math.abs(a.x-b.x)<1.8&&Math.abs(a.z-b.z)<1.4&&Math.abs((a.altitude||0)-(b.altitude||0))<1.8&&!b.dash){b.hp=Math.max(0,b.hp-(b.guard?3:9));b.x+=a.face*.3;particles(new THREE.Vector3((a.x+b.x)/2,1.5,.2),0xffe1a0)}}
+function hit(a,b){if(a.cool>0)return;const dx=b.x-a.x,dz=b.z-a.z,dy=(b.altitude||0)-(a.altitude||0);const forward=dx*(a.face||1);const reach=2.15;if(forward<-.15||forward>reach||Math.abs(dz)>1.12||Math.abs(dy)>1.55||b.dash)return;a.cool=.42;const blocked=b.guard&&((b.face||-1)*-1===Math.sign(dx));b.hp=Math.max(0,b.hp-(blocked?2.5:9));const push=blocked?1.1:3.8;b.kx=(b.kx||0)+(a.face||1)*push;b.kz=(b.kz||0)+Math.sign(dz||0.01)*Math.min(1.1,Math.abs(dz)*.45);if(!blocked&&b.altitude<.4)b.vy=Math.max(b.vy,.65);particles(new THREE.Vector3((a.x+b.x)*.5,1.15+(a.altitude+b.altitude)*.5,(a.z+b.z)*.5),blocked?0x7ddcff:0xffe1a0)}
 function blast(f,i){if(f.en<20||f.cool>0)return;f.en-=20;f.cool=.6;let o=new THREE.Mesh(new THREE.SphereGeometry(.32,14,12),new THREE.MeshBasicMaterial({color:i?0xff8a3d:0x42eaff}));o.position.set(f.x+f.face*.7,1.5+(f.altitude||0),f.z);scene.add(o);projectiles.push({o,owner:i,life:2,v:f.face*.32,col:i?0xff8a3d:0x42eaff})}
 function move(f,i,dt){
  const p=i===0,L=p?'q':'arrowleft',R=p?'d':'arrowright',U=p?'z':'arrowup',D=p?'s':'arrowdown';
@@ -93,11 +93,11 @@ function move(f,i,dt){
  if(keys[E]){keys[E]=false;if(f.en>=8){f.en-=8;f.dash=.22;cam.shake=Math.max(cam.shake,.13);f.x+=f.face*1.3;particles(new THREE.Vector3(f.x,1+f.altitude,f.z),0x73eaff)}}
  f.guard=!!keys[G];
 }
-function start(m){mode=m;cam.pos.set(0,8,18);cam.target.set(0,1.5,0);cam.angle=0;cam.shake=0;cam.fov=44;camera.fov=44;camera.updateProjectionMatrix();fs.forEach((f,i)=>{f.hp=100;f.en=45;f.x=i?3:-3;f.z=0;f.cool=0;f.dash=0;f.altitude=0;f.vy=0;f.flight=false});time=99;started=true;paused=false;document.querySelector('#overlay').style.display='none';document.querySelector('#pause').style.display='none';document.querySelector('#hud').style.display='block'}
+function start(m){mode=m;cam.pos.set(0,8,18);cam.target.set(0,1.5,0);cam.angle=0;cam.shake=0;cam.fov=44;camera.fov=44;camera.updateProjectionMatrix();fs.forEach((f,i)=>{f.hp=100;f.en=45;f.x=i?3:-3;f.z=0;f.cool=0;f.dash=0;f.altitude=0;f.vy=0;f.kx=0;f.kz=0;f.flight=false});time=99;started=true;paused=false;document.querySelector('#overlay').style.display='none';document.querySelector('#pause').style.display='none';document.querySelector('#hud').style.display='block'}
 document.querySelector('#two').onclick=()=>start('two');document.querySelector('#cpu').onclick=()=>start('cpu');function pause(){paused=!paused;document.querySelector('#pause').style.display=paused?'flex':'none'}document.querySelector('#resume').onclick=pause;
 function update(dt){clock+=dt;fs.forEach((f,i)=>{
  f.cool=Math.max(0,f.cool-dt);f.dash=Math.max(0,f.dash-dt);f.en=Math.min(100,f.en+dt*4);move(f,i,dt);
- f.x=THREE.MathUtils.clamp(f.x,-9,9);f.z=THREE.MathUtils.clamp(f.z,-3.5,3.5);
+ f.x+= (f.kx||0)*dt;f.z+=(f.kz||0)*dt;f.kx=(f.kx||0)*Math.exp(-7*dt);f.kz=(f.kz||0)*Math.exp(-7*dt);f.x=THREE.MathUtils.clamp(f.x,-9,9);f.z=THREE.MathUtils.clamp(f.z,-3.5,3.5);
  f.altitude=THREE.MathUtils.clamp((f.altitude||0)+f.vy*dt,0,7.5);if(f.altitude===0&&f.vy<0)f.vy=0;
  f.flight=f.altitude>.05;const bob=f.flight?Math.sin(clock*5+i)*.07:Math.sin(clock*3+i)*.035;
  f.m.root.position.set(f.x,f.altitude+bob,f.z);f.m.root.rotation.y=f.face>0?Math.PI/2:-Math.PI/2;
@@ -107,6 +107,8 @@ function update(dt){clock+=dt;fs.forEach((f,i)=>{
  f.m.aura.visible=f.flight;f.m.aura.position.set(f.x,.08+f.altitude,f.z);f.m.aura.scale.setScalar(1+Math.sin(clock*9+i)*.09);
  f.m.aura.material.opacity=.48+Math.sin(clock*8+i)*.2;
 });
+// Collision physique entre les deux combattants : volumes elliptiques, séparation progressive et rebond doux.
+{const a=fs[0],b=fs[1],dx=b.x-a.x,dz=b.z-a.z,dy=(b.altitude||0)-(a.altitude||0);if(Math.abs(dy)<1.65){const nx=dx/1.12,nz=dz/.82,dist=Math.hypot(nx,nz);if(dist<1){let ux,uz;if(dist<.001){ux=1;uz=0}else{ux=nx/dist;uz=nz/dist}const overlap=(1-dist)*.56;a.x-=ux*overlap*1.12;a.z-=uz*overlap*.82;b.x+=ux*overlap*1.12;b.z+=uz*overlap*.82;const closing=(a.kx-b.kx)*ux+(a.kz-b.kz)*uz;if(closing>0){a.kx-=ux*closing*.28;b.kx+=ux*closing*.28;a.kz-=uz*closing*.28;b.kz+=uz*closing*.28}}}}
 projectiles.forEach((p,i)=>{p.o.position.x+=p.v;p.life-=dt;let t=fs[1-p.owner];if(Math.hypot(p.o.position.x-t.x,p.o.position.y-(1.5+(t.altitude||0)),p.o.position.z-t.z)<.8&&!t.dash){t.hp=Math.max(0,t.hp-(t.guard?8:17));particles(p.o.position,p.col);p.life=0}if(p.life<=0){scene.remove(p.o);projectiles.splice(i,1)}});
 sparks.forEach((p,i)=>{p.o.position.add(p.v);p.life-=dt;if(p.life<=0){scene.remove(p.o);sparks.splice(i,1)}});
 const midX=(fs[0].x+fs[1].x)*.5,midZ=(fs[0].z+fs[1].z)*.5;
