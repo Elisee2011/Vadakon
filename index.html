@@ -112,7 +112,7 @@ function move(f,i,dt){
   if(moveX)f.face=Math.sign(moveX);
  }
  if(keys[UP]){f.vy=3.5;f.flight=true}else if(keys[DOWN]){f.vy=-3.5;f.flight=true}else if(f.altitude>0){f.vy=0;f.flight=true}
- if(keys[A]){keys[A]=false;startPunch(f);hit(f,fs[1-i])}if(keys[B]){keys[B]=false;blast(f,i)}
+ if(keys[A]){keys[A]=false;hit(f,fs[1-i])}if(keys[B]){keys[B]=false;blast(f,i)}
  if(keys[E]){keys[E]=false;if(f.en>=8){f.en-=8;f.dash=.18;cam.shake=Math.max(cam.shake,.13);f.x+=f.face*2.1;particles(new THREE.Vector3(f.x,1+f.altitude,f.z),0x73eaff)}}
  f.guard=!!keys[G];
 }
@@ -131,7 +131,7 @@ function update(dt){clock+=dt;fs.forEach((f,i)=>{
  // Réaction localisée : le torse et le membre du côté touché reculent avec un ressort amorti.
  f.m.torso.rotation.x=-impact*.22;f.m.torso.rotation.z=recoilSide*impact*.24;
  f.m.legs.forEach((l,j)=>{const walk=f.flight?Math.sin(clock*9+j*Math.PI+i)*.55:Math.sin(clock*11+j*Math.PI+i)*.28;l.rotation.x=walk+(impact>.05&&j===f.hitArm?impact*.24:0);l.rotation.z=(f.flight?(j===0?-.12:.12):0)+(j===f.hitArm?recoilSide*impact*.1:0)});
- if(f.m.arms.length){f.m.arms.forEach((arm,j)=>{const active=(f.punchArm||0)===j;const t=1-(f.punchTime||0);let punchShoulder=0,punchElbow=0;if(active&&f.punchTime>0){if(t<.25){const q=t/.25;punchShoulder=.18-.4*q;punchElbow=1.05*q;}else if(t<.52){const q=(t-.25)/.27;punchShoulder=-.22-.5*q;punchElbow=1.05-1.3*q;}else{const q=(t-.52)/.48;punchShoulder=-.72*(1-q);punchElbow=-.25*(1-q);}}arm.rotation.x=f.guard?-.9:(f.flight?-.35+Math.sin(clock*9+j+i)*.18:Math.sin(clock*11+j+i)*.12)+punchShoulder-impact*(j===f.hitArm?.5:.12);arm.rotation.z=(j===0?-.12:.12)+(f.hitArm===j?recoilSide*impact*.58:recoilSide*impact*.12);const elbow=arm.userData.elbow;if(elbow){elbow.rotation.x=f.guard?-.35:punchElbow;elbow.rotation.z=active&&f.punchTime>0?(j===0?-.08:.08):0;}})}
+ if(f.m.arms.length){f.m.arms.forEach((arm,j)=>{const active=(f.punchArm||0)===j;const t=1-(f.punchTime||0);let punchShoulder=0,punchElbow=0;if(active&&f.punchTime>0){if(t<.25){const q=t/.25;punchShoulder=.18-.4*q;punchElbow=-1.05*q;}else if(t<.52){const q=(t-.25)/.27;punchShoulder=-.22-.5*q;punchElbow=-1.05+1.05*q;}else{const q=(t-.52)/.48;punchShoulder=-.72*(1-q);punchElbow=0;}}arm.rotation.x=f.guard?-.9:(f.flight?-.35+Math.sin(clock*9+j+i)*.18:Math.sin(clock*11+j+i)*.12)+punchShoulder-impact*(j===f.hitArm?.5:.12);arm.rotation.z=(j===0?-.12:.12)+(f.hitArm===j?recoilSide*impact*.58:recoilSide*impact*.12);const elbow=arm.userData.elbow;if(elbow){elbow.rotation.x=f.guard?-.35:punchElbow;elbow.rotation.z=active&&f.punchTime>0?(j===0?-.08:.08):0;}})}
  f.m.aura.visible=f.flight;f.m.aura.position.set(f.x,.08+f.altitude,f.z);f.m.aura.scale.setScalar(1+Math.sin(clock*9+i)*.09);
  f.m.aura.material.opacity=.48+Math.sin(clock*8+i)*.2;
 });
