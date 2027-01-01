@@ -90,7 +90,7 @@ function fighter(colors){
   legs.push(hip);
  }
  // Arme fictive d'énergie, volontairement stylisée et sans détails réalistes.
- const weapon=new THREE.Group();root.add(weapon);weapon.visible=false;
+ const weapon=new THREE.Group();arms[1].userData.elbow.add(weapon);weapon.visible=false;
  const weaponBody=new THREE.Mesh(new THREE.BoxGeometry(.16,.19,.48),mat(0x26394d,.32,.58));weaponBody.position.set(0,0,.08);weapon.add(weaponBody);
  const grip=new THREE.Mesh(new THREE.BoxGeometry(.12,.23,.14),mat(0x111d2b,.48,.25));grip.position.set(0,-.17,-.04);grip.rotation.x=-.18;weapon.add(grip);
  const muzzle=new THREE.Mesh(new THREE.CylinderGeometry(.055,.065,.12,12),mat(colors[0],.24,.5));muzzle.rotation.x=Math.PI/2;muzzle.position.z=.34;weapon.add(muzzle);
@@ -180,7 +180,7 @@ function update(dt){clock+=dt;fs.forEach((f,i)=>{
  const weaponWanted=f.weaponRest<1.2?1:0;
  f.weaponDraw=THREE.MathUtils.damp(f.weaponDraw||0,weaponWanted,weaponWanted?8:8,dt);
  f.m.weapon.visible=f.weaponDraw>.01;
- if(f.m.weapon.visible){const pocket=new THREE.Vector3(.43,.76,-.12),hand=new THREE.Vector3(.51,1.19,.3);f.m.weapon.position.copy(pocket).lerp(hand,f.weaponDraw);f.m.weapon.rotation.x=THREE.MathUtils.lerp(-.3,-.04,f.weaponDraw);f.m.weapon.rotation.y=0;f.m.weapon.rotation.z=THREE.MathUtils.lerp(-.22,0,f.weaponDraw);}
+ if(f.m.weapon.visible){const pocket=new THREE.Vector3(.02,-.18,-.16),hand=new THREE.Vector3(0,-.61,.2);f.m.weapon.position.copy(pocket).lerp(hand,f.weaponDraw);f.m.weapon.rotation.set(THREE.MathUtils.lerp(-.18,0,f.weaponDraw),0,THREE.MathUtils.lerp(-.3,0,f.weaponDraw));}
  f.x+= (f.kx||0)*dt;f.z+=(f.kz||0)*dt;f.kx=(f.kx||0)*Math.exp(-7*dt);f.kz=(f.kz||0)*Math.exp(-7*dt);const arenaRadius=12.15;const arenaDist=Math.hypot(f.x,f.z);if(arenaDist>arenaRadius){const scale=arenaRadius/arenaDist;f.x*=scale;f.z*=scale;}
  f.hitReact=Math.max(0,(f.hitReact||0)-dt*3.8);const impact=f.hitReact;const recoilSide=f.hitSide||1;f.recoilX=(f.recoilX||0)*Math.exp(-8*dt);f.recoilZ=(f.recoilZ||0)*Math.exp(-8*dt);
  f.altitude=THREE.MathUtils.clamp((f.altitude||0)+f.vy*dt,0,7.5);if(f.altitude===0&&f.vy<0)f.vy=0;
