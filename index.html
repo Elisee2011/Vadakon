@@ -24,33 +24,54 @@ const centerRing=new THREE.Mesh(new THREE.TorusGeometry(2.3,.045,8,64),new THREE
 for(let i=0;i<12;i++){const a=i*Math.PI/6;const p=new THREE.Group();p.position.set(Math.cos(a)*14.4,0,Math.sin(a)*14.4);const col=i%2?0x1d536d:0xb47c3e;const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,2.7,8),new THREE.MeshStandardMaterial({color:col,metalness:.45,roughness:.48,emissive:col,emissiveIntensity:.12}));pillar.position.y=1.1;pillar.castShadow=true;p.add(pillar);const cap=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),new THREE.MeshBasicMaterial({color:i%2?0x5feaff:0xffca72}));cap.position.y=2.55;p.add(cap);scene.add(p)}
 const ambientGlow=new THREE.PointLight(0x4acfff,16,35);ambientGlow.position.set(0,8,0);scene.add(ambientGlow);
 for(let i=0;i<16;i++){let h=5+Math.random()*9,m=new THREE.Mesh(new THREE.ConeGeometry(3+Math.random()*2,h,5),new THREE.MeshStandardMaterial({color:i%2?0x526f87:0x7894a8,roughness:1}));m.position.set((i-7.5)*6,h/2-1,-25-Math.random()*9);scene.add(m)}
-function fighter(colors,modelUrl){
+function fighter(colors){
  const root=new THREE.Group();scene.add(root);
- const part=(geo,c,x,y,z)=>{const o=new THREE.Mesh(geo,material(c));o.position.set(x,y,z);o.castShadow=true;root.add(o);return o};
- part(new THREE.CapsuleGeometry(.47,.78,4,8),colors[0],0,1.55,0).scale.set(1,1.08,.72);
- part(new THREE.SphereGeometry(.33,12,10),0xf0c39b,0,2.43,0);
- for(let i=0;i<7;i++){const h=part(new THREE.ConeGeometry(.19,.7,5),colors[2],(i-3)*.14,2.85+Math.random()*.2,-.02);h.rotation.z=(i-3)*-.22}
- part(new THREE.BoxGeometry(.83,.14,.5),colors[1],0,1.15,0);
+ const mat=(color,roughness=.72,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+ const skin=mat(0xe9b58d),cloth=mat(colors[0]),pants=mat(colors[1]),hair=mat(colors[2]),dark=mat(0x172333),gold=mat(0xf4c56d,.4,.35),white=mat(0xf4f6f2),eye=mat(0x17283c);
+ const part=(geo,m,parent=root,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
+ const sphere=(m,parent,x,y,z,sx,sy,sz)=>{const o=part(new THREE.SphereGeometry(1,16,12),m,parent,x,y,z);o.scale.set(sx,sy,sz);return o};
+ // Silhouette and layered martial-arts outfit
+ sphere(cloth,root,0,1.58,0,.52,.72,.34);
+ sphere(skin,root,0,2.38,0,.31,.36,.29);
+ part(new THREE.CylinderGeometry(.13,.15,.18,10),skin,root,0,2.05,0);
+ part(new THREE.BoxGeometry(.88,.13,.55),gold,root,0,1.13,0);
+ part(new THREE.BoxGeometry(.9,.12,.58),dark,root,0,1.02,0);
+ // Jacket panels and chest emblem
+ const chest=part(new THREE.BoxGeometry(.22,.42,.035),gold,root,.16,1.68,.333);chest.rotation.z=-.18;
+ sphere(white,root,-.23,1.75,.327,.09,.09,.025);
+ sphere(gold,root,-.23,1.75,.35,.045,.045,.018);
+ // Face: eyes, brows, nose, mouth
+ for(const s of [-1,1]){
+  sphere(white,root,s*.115,2.42,.258,.075,.045,.025);
+  sphere(eye,root,s*.115,2.42,.282,.027,.034,.014);
+  const brow=part(new THREE.BoxGeometry(.13,.025,.035),hair,root,s*.115,2.51,.26);brow.rotation.z=s*-.12;
+ }
+ sphere(skin,root,0,2.34,.29,.045,.06,.045);
+ part(new THREE.BoxGeometry(.10,.018,.02),dark,root,0,2.24,.28);
+ // Distinct spiky anime hair
+ sphere(hair,root,0,2.67,-.015,.36,.23,.31);
+ for(let n=0;n<9;n++){const angle=(n/9)*Math.PI*2;const spike=part(new THREE.ConeGeometry(.14,.52+(n%3)*.08,6),hair,root,Math.cos(angle)*.22,2.82+(n%2)*.06,Math.sin(angle)*.18);spike.rotation.z=-Math.cos(angle)*.55;spike.rotation.x=Math.sin(angle)*.55}
  const arms=[],legs=[];
  for(const side of [-1,1]){
-  const armPivot=new THREE.Group();armPivot.position.set(side*.55,2.05,0);root.add(armPivot);
-  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.56,3,7),material(colors[0]));arm.position.y=-.35;arm.castShadow=true;armPivot.add(arm);arms.push(armPivot);
-  const legPivot=new THREE.Group();legPivot.position.set(side*.25,1,0);root.add(legPivot);
-  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.21,.62,3,7),material(colors[1]));leg.position.y=-.42;leg.castShadow=true;legPivot.add(leg);legs.push(legPivot);
+  const shoulder=new THREE.Group();shoulder.position.set(side*.53,1.98,0);root.add(shoulder);
+  sphere(cloth,shoulder,0,-.02,0,.22,.23,.22);
+  part(new THREE.CapsuleGeometry(.145,.42,4,8),cloth,shoulder,side*.02,-.32,0);
+  const elbow=new THREE.Group();elbow.position.set(0,-.58,0);shoulder.add(elbow);
+  part(new THREE.CapsuleGeometry(.13,.36,4,8),skin,elbow,0,-.23,.015);
+  part(new THREE.SphereGeometry(.145,12,10),gold,elbow,0,-.48,.04);
+  const fist=part(new THREE.SphereGeometry(.14,12,10),white,elbow,0,-.55,.04);fist.scale.set(.95,.82,.9);
+  shoulder.userData.elbow=elbow;arms.push(shoulder);
+  const hip=new THREE.Group();hip.position.set(side*.25,1.04,0);root.add(hip);
+  part(new THREE.CapsuleGeometry(.205,.56,4,8),pants,hip,0,-.38,0);
+  part(new THREE.BoxGeometry(.32,.18,.48),dark,hip,0,-.76,.08);
+  part(new THREE.BoxGeometry(.34,.18,.54),gold,hip,0,-.84,.1);
+  legs.push(hip);
  }
- const aura=new THREE.Mesh(new THREE.TorusGeometry(.72,.045,7,32),new THREE.MeshBasicMaterial({color:colors[0],transparent:true,opacity:.7}));
+ const aura=new THREE.Mesh(new THREE.TorusGeometry(.78,.05,8,40),new THREE.MeshBasicMaterial({color:colors[0],transparent:true,opacity:.7}));
  aura.rotation.x=Math.PI/2;scene.add(aura);aura.visible=false;
- const rig={root,arms,legs,aura,altitude:0,vy:0,flight:false,loaded:false};
- new GLTFLoader().load(modelUrl,gltf=>{
-  const model=gltf.scene;model.updateMatrixWorld(true);
-  const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
-  const scale=1.82/Math.max(size.y,.001);model.scale.setScalar(scale);
-  model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
-  root.clear();root.add(model);rig.model=model;rig.loaded=true;
- },undefined,error=>console.warn('Modèle distant non chargé : personnage de secours conservé.',error));
- return rig;
+ return {root,arms,legs,aura,altitude:0,vy:0,flight:false,loaded:true};
 }
-const fs=[{m:fighter([0x168bc4,0xf5df9a,0x202333],'https://mint.gg/free-3d-models/download/anime-martial-artist-boy.glb'),x:-3,z:0,hp:100,en:45,face:1,cool:0,guard:false,dash:0},{m:fighter([0xb53d35,0x292f51,0xe9d6a2],'https://mint.gg/free-3d-models/download/anime-boxer-character.glb'),x:3,z:0,hp:100,en:45,face:-1,cool:0,guard:false,dash:0}];fs.forEach((f,i)=>{f.m.root.position.x=f.x;f.m.root.rotation.y=i? -Math.PI/2:Math.PI/2});
+const fs=[{m:fighter([0x168bc4,0xf5df9a,0x202333]),x:-3,z:0,hp:100,en:45,face:1,cool:0,guard:false,dash:0},{m:fighter([0xb53d35,0x292f51,0xe9d6a2]),x:3,z:0,hp:100,en:45,face:-1,cool:0,guard:false,dash:0}];fs.forEach((f,i)=>{f.m.root.position.x=f.x;f.m.root.rotation.y=i? -Math.PI/2:Math.PI/2});
 const keys={};addEventListener('keydown',e=>{const k=e.key===' '?' ':e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;if(e.key==='Escape'&&started)pause()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let started=false,paused=false,mode='two',time=99,last=performance.now(),clock=0,projectiles=[],sparks=[];
 function particles(pos,col){for(let i=0;i<12;i++){let o=new THREE.Mesh(new THREE.SphereGeometry(.08,6,6),new THREE.MeshBasicMaterial({color:col}));o.position.copy(pos);scene.add(o);sparks.push({o,v:new THREE.Vector3((Math.random()-.5)*.25,Math.random()*.22,(Math.random()-.5)*.2),life:.5})}}
