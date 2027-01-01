@@ -99,7 +99,7 @@ function fighter(colors,modelUrl){
  const glowCore=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),new THREE.MeshBasicMaterial({color:colors[0]}));glowCore.position.set(0,.015,.13);weapon.add(glowCore);
  const aura=new THREE.Mesh(new THREE.TorusGeometry(.78,.05,8,40),new THREE.MeshBasicMaterial({color:colors[0],transparent:true,opacity:.7}));
  aura.rotation.x=Math.PI/2;scene.add(aura);aura.visible=false;
- const modelState={mixer:null,actions:{},currentAction:null,modelLoaded:false};
+ const result={root,torso,arms,legs,aura,weapon,mixer:null,actions:{},currentAction:null,modelLoaded:false,altitude:0,vy:0,flight:false,loaded:true};
  if(modelUrl)characterLoader.load(modelUrl,gltf=>{
   const model=gltf.scene;model.scale.setScalar(1.12);model.position.set(0,0,0);
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
@@ -108,14 +108,14 @@ function fighter(colors,modelUrl){
   const chestBone=find('Chest'),leftArm=find('UpperArm_L'),rightArm=find('UpperArm_R');
   const leftElbow=find('LowerArm_L'),rightElbow=find('LowerArm_R'),leftLeg=find('UpperLeg_L'),rightLeg=find('UpperLeg_R');
   if(chestBone&&leftArm&&rightArm&&leftElbow&&rightElbow&&leftLeg&&rightLeg){
-   torso=chestBone;arms.splice(0,arms.length,leftArm,rightArm);legs.splice(0,legs.length,leftLeg,rightLeg);
-   leftArm.userData.elbow=leftElbow;rightArm.userData.elbow=rightElbow;modelState.modelLoaded=true;
-   modelState.mixer=new THREE.AnimationMixer(model);
-   for(const clip of gltf.animations)modelState.actions[clip.name.toLowerCase()]=modelState.mixer.clipAction(clip);
-   const idle=modelState.actions.idle||Object.values(modelState.actions)[0];if(idle){idle.play();modelState.currentAction=idle;}
+   result.torso=chestBone;result.arms.splice(0,result.arms.length,leftArm,rightArm);result.legs.splice(0,result.legs.length,leftLeg,rightLeg);
+   leftArm.userData.elbow=leftElbow;rightArm.userData.elbow=rightElbow;result.modelLoaded=true;
+   result.mixer=new THREE.AnimationMixer(model);
+   for(const clip of gltf.animations)result.actions[clip.name.toLowerCase()]=result.mixer.clipAction(clip);
+   const idle=result.actions.idle||Object.values(result.actions)[0];if(idle){idle.play();result.currentAction=idle;}
   }else{root.remove(model);root.children.forEach(child=>child.visible=true);}
  },undefined,error=>console.warn('Chargement du modèle 3D impossible :',error));
- return {root,torso,arms,legs,aura,weapon,...modelState,altitude:0,vy:0,flight:false,loaded:true};
+ return result;
 }
 const fs=[{m:fighter([0x168bc4,0xf5df9a,0x202333],'https://models.vinish.dev/people/casual-man.glb'),x:-3,z:0,hp:100,en:45,face:1,cool:0,guard:false,dash:0},{m:fighter([0xb53d35,0x292f51,0xe9d6a2],'https://models.vinish.dev/people/soldier.glb'),x:3,z:0,hp:100,en:45,face:-1,cool:0,guard:false,dash:0}];fs.forEach((f,i)=>{f.m.root.position.x=f.x;f.m.root.rotation.y=i? -Math.PI/2:Math.PI/2});
 const keys={};addEventListener('keydown',e=>{const k=e.key===' '?' ':e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;if(e.key==='Escape'&&started)pause()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
