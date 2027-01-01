@@ -10,11 +10,10 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x82b7e2);scene.fog=new THREE.Fog(0x82b7e2,25,65);
 const camera=new THREE.PerspectiveCamera(44,innerWidth/innerHeight,.1,100);camera.position.set(0,8,18);camera.lookAt(0,1,0);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdff5ff,0x526078,2));const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(768,768);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});const cores=navigator.hardwareConcurrency||4;const lowPower=cores<=4;renderer.setPixelRatio(Math.min(devicePixelRatio,lowPower?1:1.2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdff5ff,0x526078,2));const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(512,512);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;scene.add(sun);
 const material=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
 const base=new THREE.Mesh(new THREE.CylinderGeometry(14.2,14.8,.9,80),new THREE.MeshStandardMaterial({color:0x172c42,metalness:.48,roughness:.42}));base.position.y=-.62;base.receiveShadow=true;scene.add(base);
 const floor=new THREE.Mesh(new THREE.CylinderGeometry(13.7,13.7,.34,80),new THREE.MeshStandardMaterial({color:0x9a9b91,roughness:.88}));floor.position.y=-.08;floor.receiveShadow=true;scene.add(floor);
@@ -28,7 +27,7 @@ function fighter(colors){
  const root=new THREE.Group();scene.add(root);
  const mat=(color,roughness=.72,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
  const skin=mat(0xe9b58d),cloth=mat(colors[0]),pants=mat(colors[1]),hair=mat(colors[2]),dark=mat(0x172333),gold=mat(0xf4c56d,.4,.35),white=mat(0xf4f6f2),eye=mat(0x17283c);
- const part=(geo,m,parent=root,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
+ const part=(geo,m,parent=root,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;parent.add(o);return o};
  const sphere=(m,parent,x,y,z,sx,sy,sz)=>{const o=part(new THREE.SphereGeometry(1,16,12),m,parent,x,y,z);o.scale.set(sx,sy,sz);return o};
  // Silhouette and layered martial-arts outfit
  sphere(cloth,root,0,1.58,0,.52,.72,.34);
@@ -74,7 +73,7 @@ function fighter(colors){
 const fs=[{m:fighter([0x168bc4,0xf5df9a,0x202333]),x:-3,z:0,hp:100,en:45,face:1,cool:0,guard:false,dash:0},{m:fighter([0xb53d35,0x292f51,0xe9d6a2]),x:3,z:0,hp:100,en:45,face:-1,cool:0,guard:false,dash:0}];fs.forEach((f,i)=>{f.m.root.position.x=f.x;f.m.root.rotation.y=i? -Math.PI/2:Math.PI/2});
 const keys={};addEventListener('keydown',e=>{const k=e.key===' '?' ':e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;if(e.key==='Escape'&&started)pause()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let started=false,paused=false,mode='two',time=99,last=performance.now(),clock=0,projectiles=[],sparks=[];const cam={pos:new THREE.Vector3(0,8,18),target:new THREE.Vector3(0,1.5,0),angle:0,shake:0,fov:44};
-function particles(pos,col){cam.shake=Math.max(cam.shake,.22);for(let i=0;i<16;i++){let o=new THREE.Mesh(new THREE.SphereGeometry(.08,6,6),new THREE.MeshBasicMaterial({color:col}));o.position.copy(pos);scene.add(o);sparks.push({o,v:new THREE.Vector3((Math.random()-.5)*.25,Math.random()*.22,(Math.random()-.5)*.2),life:.5})}}
+function particles(pos,col){cam.shake=Math.max(cam.shake,.22);for(let i=0;i<10;i++){let o=new THREE.Mesh(new THREE.SphereGeometry(.07,5,5),new THREE.MeshBasicMaterial({color:col}));o.position.copy(pos);scene.add(o);sparks.push({o,v:new THREE.Vector3((Math.random()-.5)*.25,Math.random()*.22,(Math.random()-.5)*.2),life:.5})}}
 function hit(a,b){if(a.cool>0)return;a.cool=.35;if(Math.abs(a.x-b.x)<1.8&&Math.abs(a.z-b.z)<1.4&&Math.abs((a.altitude||0)-(b.altitude||0))<1.8&&!b.dash){b.hp=Math.max(0,b.hp-(b.guard?3:9));b.x+=a.face*.3;particles(new THREE.Vector3((a.x+b.x)/2,1.5,.2),0xffe1a0)}}
 function blast(f,i){if(f.en<20||f.cool>0)return;f.en-=20;f.cool=.6;let o=new THREE.Mesh(new THREE.SphereGeometry(.32,14,12),new THREE.MeshBasicMaterial({color:i?0xff8a3d:0x42eaff}));o.position.set(f.x+f.face*.7,1.5+(f.altitude||0),f.z);scene.add(o);projectiles.push({o,owner:i,life:2,v:f.face*.32,col:i?0xff8a3d:0x42eaff})}
 function move(f,i,dt){
@@ -128,7 +127,7 @@ cam.shake=Math.max(0,cam.shake-dt*.8);
 camera.position.set(cam.pos.x+(Math.random()-.5)*cam.shake,cam.pos.y+(Math.random()-.5)*cam.shake,cam.pos.z);
 camera.lookAt(cam.target.x,cam.target.y,cam.target.z);
 const wantedFov=THREE.MathUtils.clamp(43+spread*.48+maxY*.25,44,55);
-cam.fov=THREE.MathUtils.damp(cam.fov,wantedFov,2.4,dt);camera.fov=cam.fov;camera.updateProjectionMatrix();
+const nextFov=THREE.MathUtils.damp(cam.fov,wantedFov,2.4,dt);if(Math.abs(nextFov-camera.fov)>.12){cam.fov=nextFov;camera.fov=cam.fov;camera.updateProjectionMatrix()}
 document.querySelector('#hp1').style.width=fs[0].hp+'%';document.querySelector('#hp2').style.width=fs[1].hp+'%';
 document.querySelector('#en1').style.width=fs[0].en+'%';document.querySelector('#en2').style.width=fs[1].en+'%';
 time=Math.max(0,time-dt);document.querySelector('#timer').textContent=Math.ceil(time);
