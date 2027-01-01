@@ -100,7 +100,33 @@ function springVector(position,velocity,target,omega,dt){const ax=(target.x-posi
 function springScalar(value,state,target,omega,dt){const acceleration=(target-value)*omega*omega-2*omega*state.velocity;state.velocity+=acceleration*dt;return value+state.velocity*dt;}
 function particles(pos,col){cam.shake=Math.max(cam.shake,.42);for(let i=0;i<10;i++){let o=new THREE.Mesh(new THREE.SphereGeometry(.07,5,5),new THREE.MeshBasicMaterial({color:col}));o.position.copy(pos);scene.add(o);sparks.push({o,v:new THREE.Vector3((Math.random()-.5)*.25,Math.random()*.22,(Math.random()-.5)*.2),life:.5})}}
 function startPunch(f){f.punchTime=1;f.punchArm=(f.nextPunchArm||0);f.nextPunchArm=1-f.punchArm;}
-function hit(a,b){if(a.cool>0)return;startPunch(a);const dx=b.x-a.x,dz=b.z-a.z,dy=(b.altitude||0)-(a.altitude||0);const forwardX=Math.sin(a.m.root.rotation.y),forwardZ=Math.cos(a.m.root.rotation.y);const forward=dx*forwardX+dz*forwardZ;const reach=2.45;if(forward<-.15||forward>reach||Math.abs(dx*forwardZ-dz*forwardX)>1.35||Math.abs(dy)>1.9||b.dash)return;a.cool=.24;const blocked=b.guard&&((b.face||-1)*-1===Math.sign(dx));b.hp=Math.max(0,b.hp-(blocked?2.5:9));cam.shake=Math.max(cam.shake,blocked?.2:.62);const push=blocked?1.1:3.8;b.hitReact=blocked?.45:1;b.hitSide=Math.sign(dx)||1;b.hitArm=b.hitSide>0?0:1;b.kx=(b.kx||0)+forwardX*push;b.kz=(b.kz||0)+forwardZ*push;if(!blocked&&b.altitude<.4)b.vy=Math.max(b.vy,.65);particles(new THREE.Vector3((a.x+b.x)*.5,1.48+(a.altitude+b.altitude)*.5,(a.z+b.z)*.5),blocked?0x7ddcff:0xffe1a0)}
+function hit(a,b){if(a.cool>0)return;startPunch(a);
+ const dx=b.x-a.x,dz=b.z-a.z,dy=(b.altitude||0)-(a.altitude||0);
+ const yaw=a.m.root.rotation.y,forwardX=Math.sin(yaw),forwardZ=Math.cos(yaw);
+ const forward=dx*forwardX+dz*forwardZ,side=dx*forwardZ-dz*forwardX;
+ const reach=2.05;
+ if(forward<.35||forward>reach||Math.abs(side)>.88||Math.abs(dy)>1.55||b.dash)return;
+ a.cool=.24;
+ const blocked=b.guard&&((b.face||-1)*-1===Math.sign(dx));
+ const targetYaw=b.m.root.rotation.y,cs=Math.cos(targetYaw),sn=Math.sin(targetYaw);
+ const localX=cs*(-dx)-sn*(-dz);
+ const impactHeight=1.72-dy;
+ let zone=impactHeight>2.25?'head':impactHeight>1.02?'torso':'legs';
+ if(zone==='torso'&&Math.abs(localX)>.29)zone='arm';
+ b.hitZone=zone;b.hitLocalSide=Math.sign(localX)||1;
+ b.hp=Math.max(0,b.hp-(blocked?2.5:zone==='head'?10:9));
+ const impactPower=blocked?.38:zone==='head'?1.18:zone==='legs'?.9:1;
+ cam.shake=Math.max(cam.shake,blocked?.2:.42+impactPower*.22);
+ b.hitReact=blocked?.42:1.05*impactPower;
+ b.hitSide=Math.sign(dx)||1;b.hitArm=localX>0?0:1;
+ const push=blocked?.72:zone==='legs'?2.45:zone==='head'?3.05:2.7;
+ b.kx=(b.kx||0)+forwardX*push;b.kz=(b.kz||0)+forwardZ*push;
+ b.recoilX=(b.recoilX||0)+(blocked?.08:.18*impactPower);
+ b.recoilZ=(b.recoilZ||0)+(blocked?0:b.hitLocalSide*.12*impactPower);
+ if(!blocked&&zone==='legs'&&b.altitude<.4)b.vy=Math.max(b.vy,.28);
+ const point=new THREE.Vector3(b.x+forwardX*.42, b.altitude+(zone==='head'?2.55:zone==='legs'?.72:1.65), b.z+forwardZ*.42);
+ particles(point,blocked?0x7ddcff:zone==='head'?0xfff0c4:0xffc078);
+}
 function blast(f,i){if(f.en<20||f.cool>0)return;f.en-=20;f.cool=.48;let o=new THREE.Mesh(new THREE.SphereGeometry(.32,14,12),new THREE.MeshBasicMaterial({color:i?0xff8a3d:0x42eaff}));const dirX=Math.sin(f.m.root.rotation.y),dirZ=Math.cos(f.m.root.rotation.y);o.position.set(f.x+dirX*.7,1.8+(f.altitude||0),f.z+dirZ*.7);scene.add(o);projectiles.push({o,owner:i,life:2,vx:dirX*.46,vz:dirZ*.46,col:i?0xff8a3d:0x42eaff})}
 function move(f,i,dt){
  const p=i===0,L=p?'q':'arrowleft',R=p?'d':'arrowright',U=p?'z':'arrowup',D=p?'s':'arrowdown';
@@ -133,12 +159,12 @@ function move(f,i,dt){
  if(keys[E]){keys[E]=false;if(f.en>=8){f.en-=8;f.dash=.15;cam.shake=Math.max(cam.shake,.13);const dashX=Math.sin(f.m.root.rotation.y),dashZ=Math.cos(f.m.root.rotation.y);f.x+=dashX*2.55;f.z+=dashZ*2.55;particles(new THREE.Vector3(f.x,1+f.altitude,f.z),0x73eaff)}}
  f.guard=!!keys[G];
 }
-function start(m){mode=m;cam.pos.set(0,8,18);cam.target.set(0,1.5,0);cam.posVelocity.set(0,0,0);cam.targetVelocity.set(0,0,0);cam.angle=0;cam.angleVelocity=0;cam.shake=0;cam.shakeTime=0;cam.fov=44;cam.fovVelocity=0;cam.lastMidX=0;cam.lastMidZ=0;cam.velocityX=0;cam.velocityZ=0;camera.fov=44;camera.updateProjectionMatrix();fs.forEach((f,i)=>{f.hp=100;f.en=45;f.x=i?3:-3;f.z=0;f.cool=0;f.dash=0;f.punchTime=0;f.nextPunchArm=0;f.punchArm=0;f.hitReact=0;f.hitSide=1;f.hitArm=0;f.altitude=0;f.vy=0;f.kx=0;f.kz=0;f.flight=false;f.targetYaw=i? -Math.PI/2:Math.PI/2});time=99;started=true;paused=false;document.querySelector('#overlay').style.display='none';document.querySelector('#pause').style.display='none';document.querySelector('#hud').style.display='block'}
+function start(m){mode=m;cam.pos.set(0,8,18);cam.target.set(0,1.5,0);cam.posVelocity.set(0,0,0);cam.targetVelocity.set(0,0,0);cam.angle=0;cam.angleVelocity=0;cam.shake=0;cam.shakeTime=0;cam.fov=44;cam.fovVelocity=0;cam.lastMidX=0;cam.lastMidZ=0;cam.velocityX=0;cam.velocityZ=0;camera.fov=44;camera.updateProjectionMatrix();fs.forEach((f,i)=>{f.hp=100;f.en=45;f.x=i?3:-3;f.z=0;f.cool=0;f.dash=0;f.punchTime=0;f.nextPunchArm=0;f.punchArm=0;f.hitReact=0;f.hitSide=1;f.hitArm=0;f.hitZone='torso';f.hitLocalSide=1;f.recoilX=0;f.recoilZ=0;f.altitude=0;f.vy=0;f.kx=0;f.kz=0;f.flight=false;f.targetYaw=i? -Math.PI/2:Math.PI/2});time=99;started=true;paused=false;document.querySelector('#overlay').style.display='none';document.querySelector('#pause').style.display='none';document.querySelector('#hud').style.display='block'}
 document.querySelector('#two').onclick=()=>start('two');document.querySelector('#cpu').onclick=()=>start('cpu');function pause(){paused=!paused;document.querySelector('#pause').style.display=paused?'flex':'none'}document.querySelector('#resume').onclick=pause;
 function update(dt){clock+=dt;fs.forEach((f,i)=>{
  f.cool=Math.max(0,f.cool-dt);f.dash=Math.max(0,f.dash-dt);f.punchTime=Math.max(0,(f.punchTime||0)-dt*4.2);f.en=Math.min(100,f.en+dt*4);move(f,i,dt);
  f.x+= (f.kx||0)*dt;f.z+=(f.kz||0)*dt;f.kx=(f.kx||0)*Math.exp(-7*dt);f.kz=(f.kz||0)*Math.exp(-7*dt);const arenaRadius=12.15;const arenaDist=Math.hypot(f.x,f.z);if(arenaDist>arenaRadius){const scale=arenaRadius/arenaDist;f.x*=scale;f.z*=scale;}
- f.hitReact=Math.max(0,(f.hitReact||0)-dt*3.8);const impact=f.hitReact;const recoilSide=f.hitSide||1;
+ f.hitReact=Math.max(0,(f.hitReact||0)-dt*3.8);const impact=f.hitReact;const recoilSide=f.hitSide||1;f.recoilX=(f.recoilX||0)*Math.exp(-8*dt);f.recoilZ=(f.recoilZ||0)*Math.exp(-8*dt);
  f.altitude=THREE.MathUtils.clamp((f.altitude||0)+f.vy*dt,0,7.5);if(f.altitude===0&&f.vy<0)f.vy=0;
  f.flight=f.altitude>.05;const bob=f.flight?Math.sin(clock*5+i)*.07:Math.sin(clock*3+i)*.035;
  f.m.root.position.set(f.x,f.altitude+bob,f.z);if(f.targetYaw===undefined)f.targetYaw=f.face>0?Math.PI/2:-Math.PI/2;
@@ -146,14 +172,14 @@ function update(dt){clock+=dt;fs.forEach((f,i)=>{
  f.m.root.rotation.y+=yawDiff*(1-Math.exp(-14*dt));
  f.m.root.rotation.z=f.flight?Math.sin(clock*3+i)*.065:Math.sin(clock*7+i)*.012;f.m.root.rotation.x=f.flight?-.08:0;
  // Réaction localisée : le torse et le membre du côté touché reculent avec un ressort amorti.
- f.m.torso.rotation.x=-impact*.22;f.m.torso.rotation.z=recoilSide*impact*.24;
- f.m.legs.forEach((l,j)=>{const walk=f.flight?Math.sin(clock*9+j*Math.PI+i)*.55:Math.sin(clock*11+j*Math.PI+i)*.28;l.rotation.x=walk+(impact>.05&&j===f.hitArm?impact*.24:0);l.rotation.z=(f.flight?(j===0?-.12:.12):0)+(j===f.hitArm?recoilSide*impact*.1:0)});
- if(f.m.arms.length){f.m.arms.forEach((arm,j)=>{const active=(f.punchArm||0)===j;const t=1-(f.punchTime||0);let punchShoulder=0,punchElbow=0,punchLift=0;if(active&&f.punchTime>0){if(t<.25){const q=t/.25;punchShoulder=.28-.58*q;punchElbow=-1.28*q;punchLift=1.28*q;}else if(t<.52){const q=(t-.25)/.27;punchShoulder=-.3-.62*q;punchElbow=-1.28+1.28*q;punchLift=1.28-.48*q;}else{const q=(t-.52)/.48;punchShoulder=-.92*(1-q);punchElbow=0;punchLift=.8*(1-q);}}arm.rotation.x=f.guard?-.9:(f.flight?-.35+Math.sin(clock*9+j+i)*.18:Math.sin(clock*11+j+i)*.12)+punchShoulder-impact*(j===f.hitArm?.5:.12);arm.rotation.z=(j===0?-.12:.12)+(j===0?1:-1)*punchLift+(f.hitArm===j?recoilSide*impact*.58:recoilSide*impact*.12);const elbow=arm.userData.elbow;if(elbow){elbow.rotation.x=f.guard?-.35:punchElbow;elbow.rotation.z=active&&f.punchTime>0?(j===0?-.08:.08):0;}})}
+ const zone=f.hitZone||'torso';f.m.torso.rotation.x=-impact*(zone==='torso'?.34:.12)-(f.recoilX||0);f.m.torso.rotation.z=(zone==='torso'?recoilSide*impact*.31:0)+(f.recoilZ||0);
+ f.m.legs.forEach((l,j)=>{const walk=f.flight?Math.sin(clock*9+j*Math.PI+i)*.55:Math.sin(clock*11+j*Math.PI+i)*.28;const legHit=zone==='legs'&&j===(f.hitLocalSide>0?0:1);l.rotation.x=walk+(legHit?impact*.62:0);l.rotation.z=(f.flight?(j===0?-.12:.12):0)+(legHit?-f.hitLocalSide*impact*.22:0)});
+ if(f.m.arms.length){f.m.arms.forEach((arm,j)=>{const active=(f.punchArm||0)===j;const t=1-(f.punchTime||0);let punchShoulder=0,punchElbow=0,punchLift=0;if(active&&f.punchTime>0){if(t<.25){const q=t/.25;punchShoulder=.28-.58*q;punchElbow=-1.28*q;punchLift=1.28*q;}else if(t<.52){const q=(t-.25)/.27;punchShoulder=-.3-.62*q;punchElbow=-1.28+1.28*q;punchLift=1.28-.48*q;}else{const q=(t-.52)/.48;punchShoulder=-.92*(1-q);punchElbow=0;punchLift=.8*(1-q);}}const armHit=zone==='arm'&&j===f.hitArm;arm.rotation.x=f.guard?-.9:(f.flight?-.35+Math.sin(clock*9+j+i)*.18:Math.sin(clock*11+j+i)*.12)+punchShoulder-impact*(armHit?.72:.1);arm.rotation.z=(j===0?-.12:.12)+(j===0?1:-1)*punchLift+(armHit?recoilSide*impact*.78:0);const elbow=arm.userData.elbow;if(elbow){elbow.rotation.x=f.guard?-.35:punchElbow;elbow.rotation.z=active&&f.punchTime>0?(j===0?-.08:.08):0;}})}
  f.m.aura.visible=f.flight;f.m.aura.position.set(f.x,.08+f.altitude,f.z);f.m.aura.scale.setScalar(1+Math.sin(clock*9+i)*.09);
  f.m.aura.material.opacity=.48+Math.sin(clock*8+i)*.2;
 });
 // Collision physique entre les deux combattants : volumes elliptiques, séparation progressive et rebond doux.
-{const a=fs[0],b=fs[1],dx=b.x-a.x,dz=b.z-a.z,dy=(b.altitude||0)-(a.altitude||0);if(Math.abs(dy)<1.95){const nx=dx/1.38,nz=dz/1.02,dist=Math.hypot(nx,nz);if(dist<1){let ux,uz;if(dist<.001){ux=1;uz=0}else{ux=nx/dist;uz=nz/dist}const overlap=(1-dist)*.56;a.x-=ux*overlap*1.38;a.z-=uz*overlap*1.02;b.x+=ux*overlap*1.38;b.z+=uz*overlap*1.02;const closing=(a.kx-b.kx)*ux+(a.kz-b.kz)*uz;if(closing>0){a.kx-=ux*closing*.28;b.kx+=ux*closing*.28;a.kz-=uz*closing*.28;b.kz+=uz*closing*.28}}}}
+{const a=fs[0],b=fs[1],dx=b.x-a.x,dz=b.z-a.z,dy=(b.altitude||0)-(a.altitude||0);if(Math.abs(dy)<2.05){const nx=dx/1.32,nz=dz/.88,dist=Math.hypot(nx,nz);if(dist<1){let ux,uz;if(dist<.001){ux=1;uz=0}else{ux=nx/dist;uz=nz/dist}const overlap=(1-dist)*.82;a.x-=ux*overlap*1.32;a.z-=uz*overlap*.88;b.x+=ux*overlap*1.32;b.z+=uz*overlap*.88;const closing=(a.kx-b.kx)*ux+(a.kz-b.kz)*uz;if(closing>0){a.kx-=ux*closing*.38;b.kx+=ux*closing*.38;a.kz-=uz*closing*.38;b.kz+=uz*closing*.38}}}}
 projectiles.forEach((p,i)=>{p.o.position.x+=p.vx;p.o.position.z+=p.vz;p.life-=dt;let t=fs[1-p.owner];if(Math.hypot(p.o.position.x-t.x,p.o.position.y-(1.8+(t.altitude||0)),p.o.position.z-t.z)<.8&&!t.dash){t.hp=Math.max(0,t.hp-(t.guard?8:17));particles(p.o.position,p.col);p.life=0}if(p.life<=0){scene.remove(p.o);projectiles.splice(i,1)}});
 sparks.forEach((p,i)=>{p.o.position.add(p.v);p.life-=dt;if(p.life<=0){scene.remove(p.o);sparks.splice(i,1)}});
 const midX=(fs[0].x+fs[1].x)*.5,midZ=(fs[0].z+fs[1].z)*.5;
