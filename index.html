@@ -12,8 +12,8 @@
 import * as THREE from 'three';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x82b7e2);scene.fog=new THREE.Fog(0x82b7e2,25,65);
 const camera=new THREE.PerspectiveCamera(44,innerWidth/innerHeight,.1,100);camera.position.set(0,8,18);camera.lookAt(0,1,0);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});const cores=navigator.hardwareConcurrency||4;const lowPower=cores<=4;renderer.setPixelRatio(Math.min(devicePixelRatio,lowPower?1:1.2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdff5ff,0x526078,2));const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(512,512);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;scene.add(sun);
+const cores=navigator.hardwareConcurrency||4;const lowPower=cores<=4;const renderer=new THREE.WebGLRenderer({antialias:!lowPower,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,lowPower?.88:1.2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!lowPower;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdff5ff,0x526078,2));const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-7,13,8);sun.castShadow=!lowPower;sun.shadow.mapSize.set(512,512);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;scene.add(sun);
 const material=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
 const base=new THREE.Mesh(new THREE.CylinderGeometry(14.2,14.8,.9,80),new THREE.MeshStandardMaterial({color:0x172c42,metalness:.48,roughness:.42}));base.position.y=-.62;base.receiveShadow=true;scene.add(base);
 const floor=new THREE.Mesh(new THREE.CylinderGeometry(13.7,13.7,.34,80),new THREE.MeshStandardMaterial({color:0x9a9b91,roughness:.88}));floor.position.y=-.08;floor.receiveShadow=true;scene.add(floor);
@@ -132,6 +132,6 @@ document.querySelector('#hp1').style.width=fs[0].hp+'%';document.querySelector('
 document.querySelector('#en1').style.width=fs[0].en+'%';document.querySelector('#en2').style.width=fs[1].en+'%';
 time=Math.max(0,time-dt);document.querySelector('#timer').textContent=Math.ceil(time);
 if(fs.some(f=>f.hp<=0)||time<=0){started=false;document.querySelector('#hud').style.display='none';document.querySelector('#overlay').style.display='flex';document.querySelector('#overlay p').textContent=fs[0].hp===fs[1].hp?'Égalité !':fs[0].hp>fs[1].hp?'KAIRO GAGNE !':'RYDEN GAGNE !'}}
-function loop(now){requestAnimationFrame(loop);let dt=Math.min((now-last)/1000,.033);last=now;if(started&&!paused)update(dt);renderer.render(scene,camera)}requestAnimationFrame(loop);
+let lastRender=0;function loop(now){requestAnimationFrame(loop);const menuFrame=!started||paused;if(menuFrame&&now-lastRender<50)return;let dt=Math.min((now-last)/1000,.033);last=now;lastRender=now;if(started&&!paused)update(dt);renderer.render(scene,camera)}requestAnimationFrame(loop);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
