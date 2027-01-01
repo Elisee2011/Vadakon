@@ -36,9 +36,13 @@ function fighter(colors){
  const part=(geo,m,parent=root,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
  const sphere=(m,parent,x,y,z,sx,sy,sz)=>{const o=part(new THREE.SphereGeometry(1,32,24),m,parent,x,y,z);o.scale.set(sx,sy,sz);return o};
  // Anatomical silhouette with smoother forms and layered martial-arts outfit
- const torso=part(new THREE.CapsuleGeometry(.37,.55,8,20),cloth,root,0,1.58,0);torso.scale.set(1.22,1,0.82);
- sphere(skin,root,0,2.38,0,.31,.36,.29);
- part(new THREE.CylinderGeometry(.13,.15,.18,10),skin,root,0,2.05,0);
+ const torso=part(new THREE.CapsuleGeometry(.39,.58,10,24),cloth,root,0,1.57,0);torso.scale.set(1.28,1,0.84);
+ // Volumes anatomiques subtils : poitrine, taille, cou et mâchoire.
+ for(const side of [-1,1]){const pec=sphere(cloth,root,side*.205,1.77,.245,.225,.19,.115);pec.rotation.z=side*-.08;}
+ const neck=part(new THREE.CylinderGeometry(.115,.145,.22,16),skin,root,0,2.12,0);
+ sphere(skin,root,0,2.39,0,.305,.34,.285);
+ sphere(skin,root,0,2.245,.105,.245,.19,.235);
+ part(new THREE.CylinderGeometry(.13,.15,.18,16),skin,root,0,2.05,0);
  part(new THREE.BoxGeometry(.88,.13,.55),gold,root,0,1.13,0);
  part(new THREE.BoxGeometry(.9,.12,.58),dark,root,0,1.02,0);
  // Jacket panels and chest emblem
@@ -56,8 +60,9 @@ function fighter(colors){
   sphere(white,root,s*.105,2.435,.298,.009,.012,.006);
   const brow=part(new THREE.BoxGeometry(.14,.028,.04),hair,root,s*.115,2.515,.26);brow.rotation.z=s*-.12;
  }
- sphere(skin,root,0,2.34,.29,.043,.065,.048);
- const mouth=part(new THREE.BoxGeometry(.09,.012,.018),dark,root,0,2.235,.282);
+ sphere(skin,root,0,2.345,.292,.052,.072,.052);
+ sphere(skin,root,0,2.285,.286,.105,.045,.035);
+ const mouth=part(new THREE.BoxGeometry(.095,.012,.018),dark,root,0,2.255,.309);
  // Layered hair clumps with softer, tapered silhouette
  sphere(hair,root,0,2.67,-.015,.36,.23,.31);
  for(let n=0;n<11;n++){const angle=(n/11)*Math.PI*2;const spike=part(new THREE.ConeGeometry(.105,.36+(n%3)*.055,10),hair,root,Math.cos(angle)*.23,2.79+(n%2)*.045,Math.sin(angle)*.18);spike.rotation.z=-Math.cos(angle)*.42;spike.rotation.x=Math.sin(angle)*.42}
@@ -69,12 +74,19 @@ function fighter(colors){
   const elbow=new THREE.Group();elbow.position.set(0,-.58,0);shoulder.add(elbow);
   part(new THREE.CapsuleGeometry(.13,.36,8,12),skin,elbow,0,-.23,.015);
   part(new THREE.SphereGeometry(.145,12,10),gold,elbow,0,-.48,.04);
-  const fist=part(new THREE.SphereGeometry(.14,12,10),white,elbow,0,-.55,.04);fist.scale.set(.95,.82,.9);
+  const wrist=part(new THREE.CylinderGeometry(.105,.12,.13,14),skin,elbow,0,-.49,.035);
+  const fist=part(new THREE.SphereGeometry(.145,18,14),white,elbow,0,-.59,.045);fist.scale.set(.92,.82,1.02);
+  // Doigts courts articulés et phalanges visibles, intégrés au poing.
+  for(let finger=0;finger<4;finger++){const fx=(finger-1.5)*.062;const knuckle=part(new THREE.CapsuleGeometry(.027,.075,4,8),white,elbow,fx,-.685,.105);knuckle.rotation.z=(finger-1.5)*-.09;}
+  const thumb=part(new THREE.CapsuleGeometry(.032,.085,4,8),white,elbow,.125,-.61,.055);thumb.rotation.z=-.78;
   shoulder.userData.elbow=elbow;arms.push(shoulder);
   const hip=new THREE.Group();hip.position.set(side*.25,1.04,0);root.add(hip);
-  part(new THREE.CapsuleGeometry(.205,.56,8,12),pants,hip,0,-.38,0);
-  part(new THREE.BoxGeometry(.32,.18,.48),dark,hip,0,-.76,.08);
-  part(new THREE.BoxGeometry(.34,.18,.54),gold,hip,0,-.84,.1);
+  const thigh=part(new THREE.CapsuleGeometry(.205,.48,8,14),pants,hip,0,-.29,0);thigh.scale.set(1,1,.94);
+  sphere(pants,hip,0,-.59,.015,.18,.19,.18);
+  const shin=part(new THREE.CapsuleGeometry(.145,.39,8,12),pants,hip,0,-.73,0);shin.scale.set(1,1,.92);
+  part(new THREE.BoxGeometry(.32,.12,.42),dark,hip,0,-.98,.045);
+  const boot=sphere(dark,hip,0,-1.015,.15,.19,.12,.29);
+  const sole=part(new THREE.BoxGeometry(.36,.045,.52),gold,hip,0,-1.105,.12);
   legs.push(hip);
  }
  const aura=new THREE.Mesh(new THREE.TorusGeometry(.78,.05,8,40),new THREE.MeshBasicMaterial({color:colors[0],transparent:true,opacity:.7}));
