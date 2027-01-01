@@ -92,20 +92,30 @@ function move(f,i,dt){
  const A=p?'f':'1',B=p?'g':'2',E=p?'h':'3',G=p?'v':'0',UP=p?' ':'8',DOWN=p?'c':'5';
  if(i===1&&mode==='cpu'){
   const d=fs[0].x-f.x;f.face=Math.sign(d)||-1;
-  if(Math.abs(d)>1.8)f.x+=Math.sign(d)*dt*3.8;else if(f.cool<=0&&Math.random()<dt*1.8)hit(f,fs[0]);
-  const dz=fs[0].z-f.z;if(Math.abs(dz)>.55)f.z+=Math.sign(dz)*dt*3.2;
+  const dz=fs[0].z-f.z;
+  let vx=Math.abs(d)>1.8?Math.sign(d):0,vz=Math.abs(dz)>.55?Math.sign(dz):0;
+  if(vx||vz){const n=Math.hypot(vx,vz);vx/=n;vz/=n;f.x+=vx*dt*3.8;f.z+=vz*dt*3.2;f.targetYaw=Math.atan2(vx,vz);}
+  else if(f.cool<=0&&Math.random()<dt*1.8)hit(f,fs[0]);
   if(Math.abs(d)>5&&f.en>25&&f.cool<=0&&Math.random()<dt*.5)blast(f,i);
   if(fs[0].altitude>2.2&&f.altitude<1.5)f.vy=2.3;else if(f.altitude>0)f.vy=-.8;
   f.guard=Math.abs(d)<1.5;return;
  }
- if(keys[L]){f.x-=dt*(f.altitude>0?6.2:5.2);f.face=-1}if(keys[R]){f.x+=dt*(f.altitude>0?6.2:5.2);f.face=1}
- if(keys[U])f.z-=dt*(f.altitude>0?5.2:4.5);if(keys[D])f.z+=dt*(f.altitude>0?5.2:4.5);
+ let moveX=0,moveZ=0;
+ if(keys[L])moveX-=1;if(keys[R])moveX+=1;
+ if(keys[U])moveZ-=1;if(keys[D])moveZ+=1;
+ if(moveX||moveZ){
+  const length=Math.hypot(moveX,moveZ);moveX/=length;moveZ/=length;
+  f.x+=moveX*dt*(f.altitude>0?6.2:5.2);
+  f.z+=moveZ*dt*(f.altitude>0?5.2:4.5);
+  f.targetYaw=Math.atan2(moveX,moveZ);
+  if(moveX)f.face=Math.sign(moveX);
+ }
  if(keys[UP]){f.vy=3.5;f.flight=true}else if(keys[DOWN]){f.vy=-3.5;f.flight=true}else if(f.altitude>0){f.vy=0;f.flight=true}
  if(keys[A]){keys[A]=false;hit(f,fs[1-i])}if(keys[B]){keys[B]=false;blast(f,i)}
  if(keys[E]){keys[E]=false;if(f.en>=8){f.en-=8;f.dash=.18;cam.shake=Math.max(cam.shake,.13);f.x+=f.face*2.1;particles(new THREE.Vector3(f.x,1+f.altitude,f.z),0x73eaff)}}
  f.guard=!!keys[G];
 }
-function start(m){mode=m;cam.pos.set(0,8,18);cam.target.set(0,1.5,0);cam.angle=0;cam.shake=0;cam.fov=44;camera.fov=44;camera.updateProjectionMatrix();fs.forEach((f,i)=>{f.hp=100;f.en=45;f.x=i?3:-3;f.z=0;f.cool=0;f.dash=0;f.hitReact=0;f.hitSide=1;f.hitArm=0;f.altitude=0;f.vy=0;f.kx=0;f.kz=0;f.flight=false});time=99;started=true;paused=false;document.querySelector('#overlay').style.display='none';document.querySelector('#pause').style.display='none';document.querySelector('#hud').style.display='block'}
+function start(m){mode=m;cam.pos.set(0,8,18);cam.target.set(0,1.5,0);cam.angle=0;cam.shake=0;cam.fov=44;camera.fov=44;camera.updateProjectionMatrix();fs.forEach((f,i)=>{f.hp=100;f.en=45;f.x=i?3:-3;f.z=0;f.cool=0;f.dash=0;f.hitReact=0;f.hitSide=1;f.hitArm=0;f.altitude=0;f.vy=0;f.kx=0;f.kz=0;f.flight=false;f.targetYaw=i? -Math.PI/2:Math.PI/2});time=99;started=true;paused=false;document.querySelector('#overlay').style.display='none';document.querySelector('#pause').style.display='none';document.querySelector('#hud').style.display='block'}
 document.querySelector('#two').onclick=()=>start('two');document.querySelector('#cpu').onclick=()=>start('cpu');function pause(){paused=!paused;document.querySelector('#pause').style.display=paused?'flex':'none'}document.querySelector('#resume').onclick=pause;
 function update(dt){clock+=dt;fs.forEach((f,i)=>{
  f.cool=Math.max(0,f.cool-dt);f.dash=Math.max(0,f.dash-dt);f.en=Math.min(100,f.en+dt*4);move(f,i,dt);
@@ -113,7 +123,9 @@ function update(dt){clock+=dt;fs.forEach((f,i)=>{
  f.hitReact=Math.max(0,(f.hitReact||0)-dt*3.8);const impact=f.hitReact;const recoilSide=f.hitSide||1;
  f.altitude=THREE.MathUtils.clamp((f.altitude||0)+f.vy*dt,0,7.5);if(f.altitude===0&&f.vy<0)f.vy=0;
  f.flight=f.altitude>.05;const bob=f.flight?Math.sin(clock*5+i)*.07:Math.sin(clock*3+i)*.035;
- f.m.root.position.set(f.x,f.altitude+bob,f.z);f.m.root.rotation.y=f.face>0?Math.PI/2:-Math.PI/2;
+ f.m.root.position.set(f.x,f.altitude+bob,f.z);if(f.targetYaw===undefined)f.targetYaw=f.face>0?Math.PI/2:-Math.PI/2;
+ const yawDiff=Math.atan2(Math.sin(f.targetYaw-f.m.root.rotation.y),Math.cos(f.targetYaw-f.m.root.rotation.y));
+ f.m.root.rotation.y+=yawDiff*(1-Math.exp(-14*dt));
  f.m.root.rotation.z=f.flight?Math.sin(clock*3+i)*.065:Math.sin(clock*7+i)*.012;f.m.root.rotation.x=f.flight?-.08:0;
  // Réaction localisée : le torse et le membre du côté touché reculent avec un ressort amorti.
  f.m.torso.rotation.x=-impact*.22;f.m.torso.rotation.z=recoilSide*impact*.24;
