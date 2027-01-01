@@ -26,7 +26,7 @@ for(let i=0;i<12;i++){const a=i*Math.PI/6;const p=new THREE.Group();p.position.s
 const ambientGlow=new THREE.PointLight(0x4acfff,16,35);ambientGlow.position.set(0,8,0);scene.add(ambientGlow);
 for(let i=0;i<16;i++){let h=5+Math.random()*9,m=new THREE.Mesh(new THREE.ConeGeometry(3+Math.random()*2,h,5),new THREE.MeshStandardMaterial({color:i%2?0x526f87:0x7894a8,roughness:1}));m.position.set((i-7.5)*6,h/2-1,-25-Math.random()*9);scene.add(m)}
 function fighter(colors){
- const root=new THREE.Group();scene.add(root);
+ const root=new THREE.Group();root.scale.setScalar(1.28);scene.add(root);
  const mat=(color,roughness=.72,metalness=0)=>new THREE.MeshPhysicalMaterial({color,roughness,metalness,clearcoat:.12,clearcoatRoughness:.48,envMapIntensity:.85});
  const skin=new THREE.MeshPhysicalMaterial({color:0xe9b58d,roughness:.56,metalness:0,clearcoat:.08,clearcoatRoughness:.62,sheen:.22,sheenRoughness:.8,envMapIntensity:.72});
  const cloth=new THREE.MeshPhysicalMaterial({color:colors[0],roughness:.68,metalness:.02,sheen:.48,sheenColor:new THREE.Color(colors[0]).multiplyScalar(1.15),sheenRoughness:.82,clearcoat:.08,envMapIntensity:.62});
@@ -85,8 +85,8 @@ const fs=[{m:fighter([0x168bc4,0xf5df9a,0x202333]),x:-3,z:0,hp:100,en:45,face:1,
 const keys={};addEventListener('keydown',e=>{const k=e.key===' '?' ':e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;if(e.key==='Escape'&&started)pause()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let started=false,paused=false,mode='two',time=99,last=performance.now(),clock=0,projectiles=[],sparks=[];const cam={pos:new THREE.Vector3(0,8,18),target:new THREE.Vector3(0,1.5,0),angle:0,shake:0,fov:44};
 function particles(pos,col){cam.shake=Math.max(cam.shake,.22);for(let i=0;i<10;i++){let o=new THREE.Mesh(new THREE.SphereGeometry(.07,5,5),new THREE.MeshBasicMaterial({color:col}));o.position.copy(pos);scene.add(o);sparks.push({o,v:new THREE.Vector3((Math.random()-.5)*.25,Math.random()*.22,(Math.random()-.5)*.2),life:.5})}}
-function hit(a,b){if(a.cool>0)return;const dx=b.x-a.x,dz=b.z-a.z,dy=(b.altitude||0)-(a.altitude||0);const forward=dx*(a.face||1);const reach=2.15;if(forward<-.15||forward>reach||Math.abs(dz)>1.12||Math.abs(dy)>1.55||b.dash)return;a.cool=.42;const blocked=b.guard&&((b.face||-1)*-1===Math.sign(dx));b.hp=Math.max(0,b.hp-(blocked?2.5:9));const push=blocked?1.1:3.8;b.hitReact=blocked?.45:1;b.hitSide=Math.sign(dx)||1;b.hitArm=b.hitSide>0?0:1;b.kx=(b.kx||0)+(a.face||1)*push;b.kz=(b.kz||0)+Math.sign(dz||0.01)*Math.min(1.1,Math.abs(dz)*.45);if(!blocked&&b.altitude<.4)b.vy=Math.max(b.vy,.65);particles(new THREE.Vector3((a.x+b.x)*.5,1.15+(a.altitude+b.altitude)*.5,(a.z+b.z)*.5),blocked?0x7ddcff:0xffe1a0)}
-function blast(f,i){if(f.en<20||f.cool>0)return;f.en-=20;f.cool=.6;let o=new THREE.Mesh(new THREE.SphereGeometry(.32,14,12),new THREE.MeshBasicMaterial({color:i?0xff8a3d:0x42eaff}));o.position.set(f.x+f.face*.7,1.5+(f.altitude||0),f.z);scene.add(o);projectiles.push({o,owner:i,life:2,v:f.face*.32,col:i?0xff8a3d:0x42eaff})}
+function hit(a,b){if(a.cool>0)return;const dx=b.x-a.x,dz=b.z-a.z,dy=(b.altitude||0)-(a.altitude||0);const forward=dx*(a.face||1);const reach=2.45;if(forward<-.15||forward>reach||Math.abs(dz)>1.35||Math.abs(dy)>1.9||b.dash)return;a.cool=.42;const blocked=b.guard&&((b.face||-1)*-1===Math.sign(dx));b.hp=Math.max(0,b.hp-(blocked?2.5:9));const push=blocked?1.1:3.8;b.hitReact=blocked?.45:1;b.hitSide=Math.sign(dx)||1;b.hitArm=b.hitSide>0?0:1;b.kx=(b.kx||0)+(a.face||1)*push;b.kz=(b.kz||0)+Math.sign(dz||0.01)*Math.min(1.1,Math.abs(dz)*.45);if(!blocked&&b.altitude<.4)b.vy=Math.max(b.vy,.65);particles(new THREE.Vector3((a.x+b.x)*.5,1.48+(a.altitude+b.altitude)*.5,(a.z+b.z)*.5),blocked?0x7ddcff:0xffe1a0)}
+function blast(f,i){if(f.en<20||f.cool>0)return;f.en-=20;f.cool=.6;let o=new THREE.Mesh(new THREE.SphereGeometry(.32,14,12),new THREE.MeshBasicMaterial({color:i?0xff8a3d:0x42eaff}));o.position.set(f.x+f.face*.7,1.8+(f.altitude||0),f.z);scene.add(o);projectiles.push({o,owner:i,life:2,v:f.face*.32,col:i?0xff8a3d:0x42eaff})}
 function move(f,i,dt){
  const p=i===0,L=p?'q':'arrowleft',R=p?'d':'arrowright',U=p?'z':'arrowup',D=p?'s':'arrowdown';
  const A=p?'f':'1',B=p?'g':'2',E=p?'h':'3',G=p?'v':'0',UP=p?' ':'8',DOWN=p?'c':'5';
@@ -122,21 +122,21 @@ function update(dt){clock+=dt;fs.forEach((f,i)=>{
  f.m.aura.material.opacity=.48+Math.sin(clock*8+i)*.2;
 });
 // Collision physique entre les deux combattants : volumes elliptiques, séparation progressive et rebond doux.
-{const a=fs[0],b=fs[1],dx=b.x-a.x,dz=b.z-a.z,dy=(b.altitude||0)-(a.altitude||0);if(Math.abs(dy)<1.65){const nx=dx/1.12,nz=dz/.82,dist=Math.hypot(nx,nz);if(dist<1){let ux,uz;if(dist<.001){ux=1;uz=0}else{ux=nx/dist;uz=nz/dist}const overlap=(1-dist)*.56;a.x-=ux*overlap*1.12;a.z-=uz*overlap*.82;b.x+=ux*overlap*1.12;b.z+=uz*overlap*.82;const closing=(a.kx-b.kx)*ux+(a.kz-b.kz)*uz;if(closing>0){a.kx-=ux*closing*.28;b.kx+=ux*closing*.28;a.kz-=uz*closing*.28;b.kz+=uz*closing*.28}}}}
-projectiles.forEach((p,i)=>{p.o.position.x+=p.v;p.life-=dt;let t=fs[1-p.owner];if(Math.hypot(p.o.position.x-t.x,p.o.position.y-(1.5+(t.altitude||0)),p.o.position.z-t.z)<.8&&!t.dash){t.hp=Math.max(0,t.hp-(t.guard?8:17));particles(p.o.position,p.col);p.life=0}if(p.life<=0){scene.remove(p.o);projectiles.splice(i,1)}});
+{const a=fs[0],b=fs[1],dx=b.x-a.x,dz=b.z-a.z,dy=(b.altitude||0)-(a.altitude||0);if(Math.abs(dy)<1.95){const nx=dx/1.38,nz=dz/1.02,dist=Math.hypot(nx,nz);if(dist<1){let ux,uz;if(dist<.001){ux=1;uz=0}else{ux=nx/dist;uz=nz/dist}const overlap=(1-dist)*.56;a.x-=ux*overlap*1.38;a.z-=uz*overlap*1.02;b.x+=ux*overlap*1.38;b.z+=uz*overlap*1.02;const closing=(a.kx-b.kx)*ux+(a.kz-b.kz)*uz;if(closing>0){a.kx-=ux*closing*.28;b.kx+=ux*closing*.28;a.kz-=uz*closing*.28;b.kz+=uz*closing*.28}}}}
+projectiles.forEach((p,i)=>{p.o.position.x+=p.v;p.life-=dt;let t=fs[1-p.owner];if(Math.hypot(p.o.position.x-t.x,p.o.position.y-(1.8+(t.altitude||0)),p.o.position.z-t.z)<.8&&!t.dash){t.hp=Math.max(0,t.hp-(t.guard?8:17));particles(p.o.position,p.col);p.life=0}if(p.life<=0){scene.remove(p.o);projectiles.splice(i,1)}});
 sparks.forEach((p,i)=>{p.o.position.add(p.v);p.life-=dt;if(p.life<=0){scene.remove(p.o);sparks.splice(i,1)}});
 const midX=(fs[0].x+fs[1].x)*.5,midZ=(fs[0].z+fs[1].z)*.5;
 const spread=Math.hypot(fs[0].x-fs[1].x,fs[0].z-fs[1].z);
 const avgY=(fs[0].altitude+fs[1].altitude)*.5,maxY=Math.max(fs[0].altitude,fs[1].altitude);
-const desiredDistance=THREE.MathUtils.clamp(15.5+spread*.72+maxY*.42,17,26);
+const desiredDistance=THREE.MathUtils.clamp(14.5+spread*.66+maxY*.38,16,24);
 const depthAngle=THREE.MathUtils.clamp((fs[0].z-fs[1].z)*.035,-.22,.22);
 const movementAngle=THREE.MathUtils.clamp((fs[0].x-fs[1].x)*.006,-.08,.08);
 const desiredAngle=depthAngle+movementAngle+Math.sin(clock*.22)*.035;
 cam.angle=THREE.MathUtils.damp(cam.angle,desiredAngle,2.1,dt);
 const sideOffset=Math.sin(cam.angle)*desiredDistance,backOffset=Math.cos(cam.angle)*desiredDistance;
 const focusX=midX+(fs[0].x-fs[1].x)*.035;
-const focusY=1.55+avgY*.72+Math.max(0,maxY-avgY)*.12;
-const desiredPos=new THREE.Vector3(midX+sideOffset*.55,7.2+avgY*.48+spread*.08,midZ+backOffset);
+const focusY=1.9+avgY*.72+Math.max(0,maxY-avgY)*.12;
+const desiredPos=new THREE.Vector3(midX+sideOffset*.55,7.8+avgY*.48+spread*.08,midZ+backOffset);
 cam.pos.lerp(desiredPos,1-Math.exp(-2.8*dt));
 cam.target.lerp(new THREE.Vector3(focusX,focusY,midZ),1-Math.exp(-4.2*dt));
 cam.shake=Math.max(0,cam.shake-dt*.8);
