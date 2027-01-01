@@ -90,7 +90,7 @@ function fighter(colors){
   legs.push(hip);
  }
  // Arme fictive d'énergie, volontairement stylisée et sans détails réalistes.
- const weapon=new THREE.Group();arms[1].userData.elbow.add(weapon);weapon.visible=false;
+ const weapon=new THREE.Group();root.add(weapon);weapon.visible=false;
  const weaponBody=new THREE.Mesh(new THREE.BoxGeometry(.16,.19,.48),mat(0x26394d,.32,.58));weaponBody.position.set(0,0,.08);weapon.add(weaponBody);
  const grip=new THREE.Mesh(new THREE.BoxGeometry(.12,.23,.14),mat(0x111d2b,.48,.25));grip.position.set(0,-.17,-.04);grip.rotation.x=-.18;weapon.add(grip);
  const muzzle=new THREE.Mesh(new THREE.CylinderGeometry(.055,.065,.12,12),mat(colors[0],.24,.5));muzzle.rotation.x=Math.PI/2;muzzle.position.z=.34;weapon.add(muzzle);
@@ -193,6 +193,17 @@ function update(dt){clock+=dt;fs.forEach((f,i)=>{
  const zone=f.hitZone||'torso';f.m.torso.rotation.x=-impact*(zone==='torso'?.34:.12)-(f.recoilX||0);f.m.torso.rotation.z=(zone==='torso'?recoilSide*impact*.31:0)+(f.recoilZ||0);
  f.m.legs.forEach((l,j)=>{const walk=f.flight?Math.sin(clock*9+j*Math.PI+i)*.55:Math.sin(clock*11+j*Math.PI+i)*.28;const legHit=zone==='legs'&&j===(f.hitLocalSide>0?0:1);l.rotation.x=walk+(legHit?impact*.62:0);l.rotation.z=(f.flight?(j===0?-.12:.12):0)+(legHit?-f.hitLocalSide*impact*.22:0)});
  if(f.m.arms.length){f.m.arms.forEach((arm,j)=>{const weaponPose=f.weaponDraw||0;const active=(f.punchArm||0)===j;const t=1-(f.punchTime||0);let punchShoulder=0,punchElbow=0,punchLift=0;if(active&&f.punchTime>0){if(t<.25){const q=t/.25;punchShoulder=.28-.58*q;punchElbow=-1.28*q;punchLift=1.28*q;}else if(t<.52){const q=(t-.25)/.27;punchShoulder=-.3-.62*q;punchElbow=-1.28+1.28*q;punchLift=1.28-.48*q;}else{const q=(t-.52)/.48;punchShoulder=-.92*(1-q);punchElbow=0;punchLift=.8*(1-q);}}const armHit=zone==='arm'&&j===f.hitArm;arm.rotation.x=f.guard?-.9:(f.flight?-.35+Math.sin(clock*9+j+i)*.18:Math.sin(clock*11+j+i)*.12)+punchShoulder-impact*(armHit?.72:.1)+(j===1?-.88*weaponPose:0);arm.rotation.z=(j===0?-.12:.12)+(j===0?1:-1)*punchLift+(armHit?recoilSide*impact*.78:0);const elbow=arm.userData.elbow;if(elbow){elbow.rotation.x=f.guard?-.35:punchElbow+(j===1?-.24*weaponPose:0);elbow.rotation.z=active&&f.punchTime>0?(j===0?-.08:.08):0;}})}
+ // Pistolet visible sur la ceinture au repos, puis placé dans la main droite.
+ if(f.m.weapon.visible){
+  const pocket=new THREE.Vector3(.43,.88,-.16);
+  const elbow=f.m.arms[1].userData.elbow;
+  f.m.root.updateMatrixWorld(true);
+  const handWorld=elbow.localToWorld(new THREE.Vector3(0,-.68,.13));
+  const handLocal=f.m.root.worldToLocal(handWorld.clone());
+  f.m.weapon.position.copy(pocket).lerp(handLocal,f.weaponDraw);
+  // Le canon pointe vers l'avant du combattant (+Z local).
+  f.m.weapon.rotation.set(0,0,THREE.MathUtils.lerp(-.35,0,f.weaponDraw));
+ }
  f.m.aura.visible=f.flight;f.m.aura.position.set(f.x,.08+f.altitude,f.z);f.m.aura.scale.setScalar(1+Math.sin(clock*9+i)*.09);
  f.m.aura.material.opacity=.48+Math.sin(clock*8+i)*.2;
 });
